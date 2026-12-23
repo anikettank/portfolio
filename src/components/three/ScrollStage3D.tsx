@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Environment, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -54,6 +54,13 @@ const ScrollDrivenSculptures: React.FC<ScrollStageProps> = ({
       }),
     []
   );
+
+  useEffect(() => {
+    return () => {
+      chromeMat.dispose();
+      holoMat.dispose();
+    };
+  }, [chromeMat, holoMat]);
 
   useFrame((state, delta) => {
     const p = scrollProgressRef.current; // 0 to 1

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -74,6 +74,15 @@ const ATMonogram3D: React.FC<{
       }),
     []
   );
+
+  useEffect(() => {
+    return () => {
+      blueMat.dispose();
+      yellowMat.dispose();
+      orangeMat.dispose();
+      chromeMat.dispose();
+    };
+  }, [blueMat, yellowMat, orangeMat, chromeMat]);
 
   const rings = useMemo(
     () => [

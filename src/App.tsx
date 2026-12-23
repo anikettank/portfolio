@@ -88,6 +88,14 @@ export function App() {
       ref={mainWrapperRef}
       className="relative min-h-screen bg-[#F4F5F7] iso-grid-bg text-[#171923] transition-colors"
     >
+      {/* Keyboard Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:border-2 focus:border-[#171923] focus:bg-[#FFD84D] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#171923] focus:shadow-[3px_3px_0px_0px_#171923]"
+      >
+        Skip to main content
+      </a>
+
       {/* Lazy-loaded Global 3D Scroll Playground */}
       <Suspense fallback={null}>
         <ScrollStage3D
@@ -102,7 +110,7 @@ export function App() {
       <Navbar />
       <ScrollProgressRail />
 
-      <main className="relative z-20">
+      <main id="main-content" className="relative z-20">
         <HeroSection
           reducedMotion={reducedMotion}
           isMobile={isMobile}
