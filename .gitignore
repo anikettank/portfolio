@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build output
+dist
+dist-ssr
+*.local
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# TypeScript incremental cache
+tsconfig.tsbuildinfo
+
+# Editor & OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
