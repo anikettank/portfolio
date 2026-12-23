@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../../data/portfolio';
 import { SectionHeading } from '../ui/SectionHeading';
+import { Magnetic } from '../ui/Magnetic';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -241,16 +242,19 @@ const InteractiveProjectCard: React.FC<{
             {/* Action Buttons: View Repository & Visit Website */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               {project.repoUrl ? (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="brutal-btn group/repo inline-flex items-center gap-2 rounded-xl bg-[#171923] text-white px-5 py-2.5 text-sm font-bold hover:bg-[#2455F5] hover:shadow-[6px_6px_0px_0px_#171923,0_0_18px_rgba(23,25,35,0.3)] transition-all"
-                >
-                  <Github className="h-4 w-4 transition-transform duration-300 group-hover/repo:-rotate-12 group-hover/repo:scale-110" />
-                  View Repository
-                  <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 group-hover/repo:translate-x-0.5 group-hover/repo:-translate-y-0.5" />
-                </a>
+                <Magnetic strength={0.18}>
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor-label="OPEN REPO"
+                    className="brutal-btn group/repo inline-flex items-center gap-2 rounded-xl bg-[#171923] text-white px-5 py-2.5 text-sm font-bold hover:bg-[#2455F5] hover:shadow-[6px_6px_0px_0px_#171923,0_0_18px_rgba(23,25,35,0.3)] transition-all"
+                  >
+                    <Github className="h-4 w-4 transition-transform duration-300 group-hover/repo:-rotate-12 group-hover/repo:scale-110" />
+                    View Repository
+                    <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 group-hover/repo:translate-x-0.5 group-hover/repo:-translate-y-0.5" />
+                  </a>
+                </Magnetic>
               ) : (
                 <span className="inline-flex items-center gap-2 rounded-xl border-2 border-[#171923] bg-white px-4 py-2.5 text-xs sm:text-sm font-mono font-bold text-[#171923]/80">
                   <Lock className="h-4 w-4 text-[#FF7138]" />
@@ -259,16 +263,19 @@ const InteractiveProjectCard: React.FC<{
               )}
 
               {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="brutal-btn group/live inline-flex items-center gap-2 rounded-xl bg-[#FFD84D] text-[#171923] px-5 py-2.5 text-sm font-bold hover:bg-[#FFE47A] hover:shadow-[6px_6px_0px_0px_#171923,0_0_20px_rgba(255,216,77,0.65)] transition-all"
-                >
-                  <Globe className="h-4 w-4 text-[#2455F5]" />
-                  Visit Website
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
-                </a>
+                <Magnetic strength={0.18}>
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor-label="VISIT SITE"
+                    className="brutal-btn group/live inline-flex items-center gap-2 rounded-xl bg-[#FFD84D] text-[#171923] px-5 py-2.5 text-sm font-bold hover:bg-[#FFE47A] hover:shadow-[6px_6px_0px_0px_#171923,0_0_20px_rgba(255,216,77,0.65)] transition-all"
+                  >
+                    <Globe className="h-4 w-4 text-[#2455F5]" />
+                    Visit Website
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
+                  </a>
+                </Magnetic>
               )}
             </div>
           </div>

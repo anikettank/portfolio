@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, Copy, Check, ArrowUpRight, Sparkles } from 'lucide-react';
 import { SOCIAL_CONFIG } from '../../config/socials';
 import { SectionHeading } from '../ui/SectionHeading';
+import { Magnetic } from '../ui/Magnetic';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,32 +83,38 @@ export const ConnectSection: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <a
-                  href={`mailto:${SOCIAL_CONFIG.email}`}
-                  className="brutal-btn inline-flex items-center gap-2 rounded-xl bg-[#2455F5] text-white px-5 py-3 text-sm font-bold"
-                >
-                  <Mail className="h-4 w-4" />
-                  Send Email
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
+                <Magnetic>
+                  <a
+                    href={`mailto:${SOCIAL_CONFIG.email}`}
+                    data-cursor-label="SEND"
+                    className="brutal-btn inline-flex items-center gap-2 rounded-xl bg-[#2455F5] text-white px-5 py-3 text-sm font-bold"
+                  >
+                    <Mail className="h-4 w-4" />
+                    Send Email
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </Magnetic>
 
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="brutal-btn inline-flex items-center gap-2 rounded-xl bg-white text-[#171923] px-5 py-3 text-sm font-bold"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-4 w-4 text-emerald-600" />
-                      Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      Copy Address
-                    </>
-                  )}
-                </button>
+                <Magnetic>
+                  <button
+                    type="button"
+                    data-cursor-label="COPY"
+                    onClick={handleCopyEmail}
+                    className="brutal-btn inline-flex items-center gap-2 rounded-xl bg-white text-[#171923] px-5 py-3 text-sm font-bold"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-4 w-4 text-emerald-600" />
+                        Copied!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" />
+                        Copy Address
+                      </>
+                    )}
+                  </button>
+                </Magnetic>
               </div>
             </div>
           </motion.div>
