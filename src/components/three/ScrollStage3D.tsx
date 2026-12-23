@@ -233,16 +233,18 @@ const ScrollDrivenSculptures: React.FC<ScrollStageProps> = ({
       <directionalLight position={[-6, -4, 4]} intensity={0.75} color="#55DDF5" />
       <pointLight position={[0, 4, 4]} intensity={0.65} color="#FFD84D" />
 
-      {/* Giant Iridescent Orbital Ring */}
-      <mesh ref={orbitalRingRef} position={[0, 0, -4.4]}>
-        <torusGeometry args={[4.4, 0.045, 20, 120]} />
+      {/* Giant Subtle Iridescent Orbital Ring */}
+      <mesh ref={orbitalRingRef} position={[0, 0, -4.8]}>
+        <torusGeometry args={[4.6, 0.024, 18, 120]} />
         <meshPhysicalMaterial
-          color="#2455F5"
-          metalness={0.85}
-          roughness={0.1}
-          iridescence={1}
-          iridescenceIOR={1.5}
+          color="#93C5FD"
+          metalness={0.65}
+          roughness={0.18}
+          iridescence={0.85}
+          iridescenceIOR={1.45}
           clearcoat={1}
+          transparent
+          opacity={0.42}
         />
       </mesh>
 

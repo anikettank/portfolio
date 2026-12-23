@@ -57,7 +57,7 @@ export const ScrollProgressRail: React.FC = () => {
   return (
     <aside
       aria-label="Section progress indicator"
-      className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-3 pointer-events-none select-none"
+      className="hidden 2xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-3 pointer-events-none select-none"
     >
       <div className="pointer-events-auto flex flex-col items-end gap-1.5 rounded-2xl border-2 border-[#171923] bg-[#F4F5F7]/90 backdrop-blur-sm px-2.5 py-3 shadow-[3px_3px_0px_0px_#171923]">
         {/* Vertical progress bar */}
