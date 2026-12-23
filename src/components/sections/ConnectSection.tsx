@@ -1,11 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, Copy, Check, ArrowUpRight, Sparkles } from 'lucide-react';
 import { SOCIAL_CONFIG } from '../../config/socials';
 import { SectionHeading } from '../ui/SectionHeading';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const ConnectSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.connect-reveal', {
+        y: 26,
+        duration: 0.65,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 80%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -18,7 +45,7 @@ export const ConnectSection: React.FC = () => {
   };
 
   return (
-    <section id="connect" className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 lg:px-10">
+    <section id="connect" ref={sectionRef} className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="05 / Connect With Me"
@@ -33,7 +60,7 @@ export const ConnectSection: React.FC = () => {
           <motion.div
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-            className="lg:col-span-6 brutal-card rounded-[2rem] bg-[#FFD84D] p-8 sm:p-10 flex flex-col justify-between"
+            className="connect-reveal lg:col-span-6 brutal-card rounded-[2rem] bg-[#FFD84D] p-8 sm:p-10 flex flex-col justify-between"
           >
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#171923] bg-white px-3.5 py-1 text-xs font-mono font-bold text-[#171923] mb-6">
@@ -86,7 +113,7 @@ export const ConnectSection: React.FC = () => {
           </motion.div>
 
           {/* Balanced Social Links Column (GitHub + LinkedIn) */}
-          <div className="lg:col-span-6 flex flex-col gap-6 justify-between">
+          <div className="connect-reveal lg:col-span-6 flex flex-col gap-6 justify-between">
             {/* GitHub (Verified) */}
             <motion.a
               href={SOCIAL_CONFIG.githubUrl}

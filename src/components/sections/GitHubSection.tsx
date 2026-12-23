@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Github,
   Star,
@@ -12,6 +14,8 @@ import {
 import { SOCIAL_CONFIG } from '../../config/socials';
 import { LANGUAGES_AND_TECHNOLOGIES, PROJECTS } from '../../data/portfolio';
 import { SectionHeading } from '../ui/SectionHeading';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface GitHubProfile {
   public_repos: number;
@@ -80,6 +84,7 @@ function computeStreaks(days: ContributionDay[]): {
 }
 
 export const GitHubSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const username = SOCIAL_CONFIG.githubUsername;
   const [profile, setProfile] = useState<GitHubProfile | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
@@ -130,6 +135,28 @@ export const GitHubSection: React.FC = () => {
     fetchGitHubData();
   }, []);
 
+  useEffect(() => {
+    if (!sectionRef.current || contributions.length === 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.gh-heatmap-cell', {
+        scale: 0.4,
+        duration: 0.45,
+        stagger: { amount: 0.55, from: 'start' },
+        ease: 'back.out(1.6)',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '.gh-heatmap-grid',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [contributions.length]);
+
   const totalStars = repos.reduce((acc, r) => acc + r.stargazers_count, 0);
   const streakStats = computeStreaks(contributions);
   const recentDays = contributions.slice(-140);
@@ -138,7 +165,7 @@ export const GitHubSection: React.FC = () => {
   const repoMap = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
 
   return (
-    <section id="github" className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 lg:px-10">
+    <section id="github" ref={sectionRef} className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <SectionHeading
@@ -229,7 +256,7 @@ export const GitHubSection: React.FC = () => {
                 </div>
               ) : recentDays.length > 0 ? (
                 <div className="overflow-x-auto pb-2">
-                  <div className="grid grid-flow-col grid-rows-7 gap-1.5 min-w-[400px]">
+                  <div className="gh-heatmap-grid grid grid-flow-col grid-rows-7 gap-1.5 min-w-[400px]">
                     {recentDays.map((day) => {
                       const levelColors = [
                         '#F4F5F7',
@@ -242,7 +269,7 @@ export const GitHubSection: React.FC = () => {
                         <div
                           key={day.date}
                           title={`${day.date}: ${day.count} contributions`}
-                          className="h-3.5 w-3.5 rounded-[4px] border border-[#171923]/20"
+                          className="gh-heatmap-cell h-3.5 w-3.5 rounded-[4px] border border-[#171923]/20"
                           style={{ backgroundColor: levelColors[day.level] || '#F4F5F7' }}
                         />
                       );

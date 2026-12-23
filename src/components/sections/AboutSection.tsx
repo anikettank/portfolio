@@ -48,6 +48,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
           },
         }
       );
+      // Subtle layered parallax on facts grid
+      gsap.to('.about-facts-grid', {
+        y: -18,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.about-facts-grid',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -174,7 +185,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
             </div>
 
             {/* Developer Facts Grid */}
-            <div className="about-reveal grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="about-reveal about-facts-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
               {ABOUT_FACTS.map((fact) => (
                 <div
                   key={fact.label}

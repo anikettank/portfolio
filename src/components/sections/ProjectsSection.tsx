@@ -1,4 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
 import {
   ExternalLink,
@@ -12,6 +14,8 @@ import {
 } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../../data/portfolio';
 import { SectionHeading } from '../ui/SectionHeading';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ProjectsSectionProps {
   reducedMotion: boolean;
@@ -45,7 +49,7 @@ const ProjectPreviewFrame: React.FC<{ project: ProjectItem }> = ({ project }) =>
             alt={`${project.title} live website landing page screenshot`}
             loading="lazy"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            className="project-parallax-img h-[112%] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           />
 
           {/* Subtle "Preview Website" overlay on hover */}
@@ -275,9 +279,38 @@ const InteractiveProjectCard: React.FC<{
 };
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ reducedMotion }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (reducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Scroll-scrubbed subtle image parallax inside each screenshot frame (opacity always 1)
+      gsap.utils.toArray<HTMLElement>('.project-parallax-img').forEach((img) => {
+        gsap.fromTo(
+          img,
+          { yPercent: 0 },
+          {
+            yPercent: -8,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: img.closest('article'),
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
   return (
     <section
       id="projects"
+      ref={sectionRef}
       className="relative z-20 py-24 sm:py-32 px-4 sm:px-6 lg:px-10"
     >
       <div className="mx-auto max-w-7xl">
