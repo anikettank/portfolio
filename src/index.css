@@ -56,11 +56,12 @@
     0 12px 28px rgba(36, 85, 245, 0.18);
 }
 
-/* Isometric subtle grid background */
+/* Architectural isometric grid with intersection dots */
 .iso-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(23, 25, 35, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 25, 35, 0.05) 1px, transparent 1px);
+    radial-gradient(circle at 1px 1px, rgba(36, 85, 245, 0.16) 1.35px, transparent 0),
+    linear-gradient(to right, rgba(23, 25, 35, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 25, 35, 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 

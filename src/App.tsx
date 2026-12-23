@@ -6,6 +6,7 @@ import { useLenisGsap } from './hooks/useLenisGsap';
 import { Navbar } from './components/ui/Navbar';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { ScrollProgressRail } from './components/ui/ScrollProgressRail';
+import { SectionDivider } from './components/ui/SectionDivider';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { TechStackSection } from './components/sections/TechStackSection';
@@ -103,10 +104,15 @@ export function App() {
 
       <main className="relative z-20">
         <HeroSection reducedMotion={reducedMotion} />
+        <SectionDivider chapter="01" label="ABOUT" accent="#FF7138" />
         <AboutSection reducedMotion={reducedMotion} />
+        <SectionDivider chapter="02" label="TECH UNIVERSE" accent="#55DDF5" />
         <TechStackSection reducedMotion={reducedMotion} />
+        <SectionDivider chapter="03" label="FEATURED WORK" accent="#A78BFA" />
         <ProjectsSection reducedMotion={reducedMotion} />
+        <SectionDivider chapter="04" label="GITHUB & STACK" accent="#FFD84D" />
         <GitHubSection />
+        <SectionDivider chapter="05" label="CONNECT" accent="#2455F5" />
         <ConnectSection />
       </main>
 

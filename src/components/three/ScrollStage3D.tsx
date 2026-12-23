@@ -17,158 +17,211 @@ const ScrollDrivenSculptures: React.FC<ScrollStageProps> = ({
   reducedMotion,
 }) => {
   const groupRef = useRef<THREE.Group>(null);
+  const orbitalRingRef = useRef<THREE.Mesh>(null);
   const chromeKnotRef = useRef<THREE.Mesh>(null);
   const blueSphereRef = useRef<THREE.Mesh>(null);
   const orangeTorusRef = useRef<THREE.Mesh>(null);
   const yellowCubeRef = useRef<THREE.Mesh>(null);
-  const cyanOctaRef = useRef<THREE.Mesh>(null);
-  const lavenderPillRef = useRef<THREE.Mesh>(null);
+  const cyanCrystalRef = useRef<THREE.Mesh>(null);
+  const holoCapsuleRef = useRef<THREE.Mesh>(null);
 
-  const segments = isMobile ? 20 : 40;
+  const segments = isMobile ? 20 : 44;
 
   const chromeMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
         color: '#e8eefc',
-        metalness: 0.9,
+        metalness: 0.94,
+        roughness: 0.06,
+        clearcoat: 1,
+        clearcoatRoughness: 0.04,
+        iridescence: 1,
+        iridescenceIOR: 1.4,
+      }),
+    []
+  );
+
+  const holoMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#A78BFA',
+        metalness: 0.35,
         roughness: 0.08,
         clearcoat: 1,
-        clearcoatRoughness: 0.06,
-        iridescence: 0.8,
-        iridescenceIOR: 1.35,
+        clearcoatRoughness: 0.05,
+        iridescence: 1,
+        iridescenceIOR: 1.55,
       }),
     []
   );
 
   useFrame((state, delta) => {
-    const p = scrollProgressRef.current;
+    const p = scrollProgressRef.current; // 0 to 1
     const mx = reducedMotion ? 0 : mouseRef.current.x;
     const my = reducedMotion ? 0 : mouseRef.current.y;
     const t = state.clock.elapsedTime;
+    const damp = Math.min(1, delta * 4);
+
+    // 1. Scroll-linked 3D Camera Choreography
+    if (!reducedMotion) {
+      const camX = Math.sin(p * Math.PI * 2) * (isMobile ? 0.35 : 0.9) + mx * 0.25;
+      const camY = Math.cos(p * Math.PI * 2) * 0.45 - my * 0.2;
+      const camZ = 8.4 - Math.sin(p * Math.PI) * 0.85;
+      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, camX, damp);
+      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, camY, damp);
+      state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, camZ, damp);
+      state.camera.lookAt(0, 0, 0);
+    }
 
     if (groupRef.current) {
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
-        mx * 0.12,
-        Math.min(1, delta * 3.5)
+        mx * 0.14 + Math.sin(p * Math.PI) * 0.18,
+        damp
       );
       groupRef.current.rotation.x = THREE.MathUtils.lerp(
         groupRef.current.rotation.x,
-        -my * 0.08,
-        Math.min(1, delta * 3.5)
+        -my * 0.09,
+        damp
       );
     }
 
-    // Keep sculptures framed toward outer viewport margins so they never block central content
+    // 2. Giant Iridescent Orbital Ring (Taking Shape inspired)
+    if (orbitalRingRef.current) {
+      const ringScale = isMobile ? 0.72 : 1.0 + Math.sin(p * Math.PI * 2) * 0.14;
+      orbitalRingRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(orbitalRingRef.current.scale.x, ringScale, damp)
+      );
+      if (!reducedMotion) {
+        orbitalRingRef.current.rotation.x = 1.15 + p * Math.PI * 1.4;
+        orbitalRingRef.current.rotation.y = -0.35 + p * Math.PI * 2.2 + t * 0.08;
+      }
+    }
+
+    // 3. Liquid Chrome TorusKnot — orbits across left/right outer edges per chapter
     if (chromeKnotRef.current) {
-      const targetX = isMobile ? 2.1 : p < 0.5 ? 4.7 : -4.7;
-      const targetY = Math.sin(p * Math.PI * 2.5) * 1.4;
-      const targetScale = isMobile ? 0.36 : 0.6;
+      const angle = p * Math.PI * 2.5;
+      const targetX = isMobile ? Math.cos(angle) * 2.1 : Math.cos(angle) * 4.9;
+      const targetY = Math.sin(angle * 1.3) * 1.7;
+      const targetScale = (isMobile ? 0.4 : 0.68) * (0.85 + Math.sin(p * Math.PI * 3) * 0.2);
 
       chromeKnotRef.current.position.x = THREE.MathUtils.lerp(
         chromeKnotRef.current.position.x,
         targetX,
-        Math.min(1, delta * 3.5)
+        damp
       );
       chromeKnotRef.current.position.y = THREE.MathUtils.lerp(
         chromeKnotRef.current.position.y,
         targetY,
-        Math.min(1, delta * 3.5)
+        damp
       );
-      chromeKnotRef.current.scale.setScalar(targetScale);
+      chromeKnotRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(chromeKnotRef.current.scale.x, targetScale, damp)
+      );
 
       if (!reducedMotion) {
-        chromeKnotRef.current.rotation.x = p * Math.PI * 3 + t * 0.2;
-        chromeKnotRef.current.rotation.y = p * Math.PI * 2 + t * 0.25;
+        chromeKnotRef.current.rotation.x = p * Math.PI * 4 + t * 0.22;
+        chromeKnotRef.current.rotation.y = p * Math.PI * 3 + t * 0.28;
       }
     }
 
+    // 4. Electric Blue Glossy Sphere
     if (blueSphereRef.current) {
-      const bx = isMobile ? -2.2 : -4.9 + Math.sin(p * Math.PI * 2) * 0.5;
-      const by = 2.0 - p * 3.4;
+      const bx = isMobile ? -2.2 : -5.1 + Math.sin(p * Math.PI * 2) * 0.65;
+      const by = 2.2 - p * 4.1;
+      const bScale = (isMobile ? 0.44 : 0.72) * (0.85 + Math.cos(p * Math.PI * 2) * 0.18);
       blueSphereRef.current.position.x = THREE.MathUtils.lerp(
         blueSphereRef.current.position.x,
         bx,
-        Math.min(1, delta * 4)
+        damp
       );
       blueSphereRef.current.position.y = THREE.MathUtils.lerp(
         blueSphereRef.current.position.y,
         by,
-        Math.min(1, delta * 4)
+        damp
+      );
+      blueSphereRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(blueSphereRef.current.scale.x, bScale, damp)
       );
     }
 
+    // 5. Vibrant Orange Inflated Torus
     if (orangeTorusRef.current) {
-      const ox = isMobile ? 2.2 : 4.9 - Math.sin(p * Math.PI * 2) * 0.5;
-      const oy = -1.6 + Math.cos(p * Math.PI * 2.5) * 1.4;
+      const ox = isMobile ? 2.2 : 5.0 - Math.sin(p * Math.PI * 2) * 0.65;
+      const oy = -1.9 + Math.cos(p * Math.PI * 2.5) * 1.6;
       orangeTorusRef.current.position.x = THREE.MathUtils.lerp(
         orangeTorusRef.current.position.x,
         ox,
-        Math.min(1, delta * 4)
+        damp
       );
       orangeTorusRef.current.position.y = THREE.MathUtils.lerp(
         orangeTorusRef.current.position.y,
         oy,
-        Math.min(1, delta * 4)
+        damp
       );
       if (!reducedMotion) {
-        orangeTorusRef.current.rotation.x = p * 4 + t * 0.3;
-        orangeTorusRef.current.rotation.z = p * 3 + t * 0.2;
+        orangeTorusRef.current.rotation.x = p * 5 + t * 0.35;
+        orangeTorusRef.current.rotation.z = p * 3.5 + t * 0.22;
       }
     }
 
+    // 6. Sunshine Yellow Rounded Cube
     if (yellowCubeRef.current) {
-      const yx = isMobile ? -2.0 : -4.5 + Math.cos(p * Math.PI * 2) * 0.6;
-      const yy = -2.1 + Math.sin(p * Math.PI * 3) * 0.9;
+      const yx = isMobile ? -2.0 : -4.6 + Math.cos(p * Math.PI * 2.5) * 0.7;
+      const yy = -2.2 + Math.sin(p * Math.PI * 3) * 1.2;
       yellowCubeRef.current.position.x = THREE.MathUtils.lerp(
         yellowCubeRef.current.position.x,
         yx,
-        Math.min(1, delta * 4)
+        damp
       );
       yellowCubeRef.current.position.y = THREE.MathUtils.lerp(
         yellowCubeRef.current.position.y,
         yy,
-        Math.min(1, delta * 4)
+        damp
       );
       if (!reducedMotion) {
-        yellowCubeRef.current.rotation.y = p * 5 + t * 0.35;
-        yellowCubeRef.current.rotation.x = p * 3 + t * 0.2;
+        yellowCubeRef.current.rotation.y = p * 6 + t * 0.38;
+        yellowCubeRef.current.rotation.x = p * 4 + t * 0.22;
       }
     }
 
-    if (cyanOctaRef.current) {
-      const cx = isMobile ? 2.0 : 4.5 - Math.cos(p * Math.PI * 2) * 0.6;
-      const cy = 2.2 - Math.sin(p * Math.PI * 2) * 1.2;
-      cyanOctaRef.current.position.x = THREE.MathUtils.lerp(
-        cyanOctaRef.current.position.x,
+    // 7. Cyan Faceted Crystal
+    if (cyanCrystalRef.current) {
+      const cx = isMobile ? 2.0 : 4.6 - Math.cos(p * Math.PI * 2) * 0.7;
+      const cy = 2.3 - Math.sin(p * Math.PI * 2) * 1.5;
+      cyanCrystalRef.current.position.x = THREE.MathUtils.lerp(
+        cyanCrystalRef.current.position.x,
         cx,
-        Math.min(1, delta * 4)
+        damp
       );
-      cyanOctaRef.current.position.y = THREE.MathUtils.lerp(
-        cyanOctaRef.current.position.y,
+      cyanCrystalRef.current.position.y = THREE.MathUtils.lerp(
+        cyanCrystalRef.current.position.y,
         cy,
-        Math.min(1, delta * 4)
+        damp
       );
       if (!reducedMotion) {
-        cyanOctaRef.current.rotation.y = -t * 0.4 + p * 3;
+        cyanCrystalRef.current.rotation.y = -t * 0.45 + p * 4;
+        cyanCrystalRef.current.rotation.z = p * 2.5;
       }
     }
 
-    if (lavenderPillRef.current) {
-      const lx = -5.1 + Math.cos(p * Math.PI * 2) * 0.4;
-      const ly = 0.2 + Math.sin(p * Math.PI * 3) * 1.2;
-      lavenderPillRef.current.position.x = THREE.MathUtils.lerp(
-        lavenderPillRef.current.position.x,
+    // 8. Holographic Iridescent Capsule (ID Studio inspired)
+    if (holoCapsuleRef.current) {
+      const lx = -5.3 + Math.cos(p * Math.PI * 2) * 0.5;
+      const ly = 0.3 + Math.sin(p * Math.PI * 3.2) * 1.4;
+      holoCapsuleRef.current.position.x = THREE.MathUtils.lerp(
+        holoCapsuleRef.current.position.x,
         lx,
-        Math.min(1, delta * 4)
+        damp
       );
-      lavenderPillRef.current.position.y = THREE.MathUtils.lerp(
-        lavenderPillRef.current.position.y,
+      holoCapsuleRef.current.position.y = THREE.MathUtils.lerp(
+        holoCapsuleRef.current.position.y,
         ly,
-        Math.min(1, delta * 4)
+        damp
       );
       if (!reducedMotion) {
-        lavenderPillRef.current.rotation.z = p * 3 + t * 0.25;
+        holoCapsuleRef.current.rotation.z = p * 4 + t * 0.3;
+        holoCapsuleRef.current.rotation.x = p * 2 + t * 0.2;
       }
     }
   });
@@ -176,89 +229,104 @@ const ScrollDrivenSculptures: React.FC<ScrollStageProps> = ({
   return (
     <group ref={groupRef}>
       <ambientLight intensity={0.85} />
-      <directionalLight position={[6, 8, 6]} intensity={1.35} color="#ffffff" />
-      <directionalLight position={[-6, -4, 4]} intensity={0.65} color="#55DDF5" />
+      <directionalLight position={[6, 8, 6]} intensity={1.4} color="#ffffff" />
+      <directionalLight position={[-6, -4, 4]} intensity={0.75} color="#55DDF5" />
+      <pointLight position={[0, 4, 4]} intensity={0.65} color="#FFD84D" />
 
-      <Float speed={reducedMotion ? 0 : 1.6} rotationIntensity={0.35} floatIntensity={0.4}>
-        <mesh ref={chromeKnotRef} position={[4.7, 0.8, -2.8]} material={chromeMat}>
-          <torusKnotGeometry args={[0.68, 0.22, isMobile ? 48 : 96, isMobile ? 14 : 24]} />
+      {/* Giant Iridescent Orbital Ring */}
+      <mesh ref={orbitalRingRef} position={[0, 0, -4.4]}>
+        <torusGeometry args={[4.4, 0.045, 20, 120]} />
+        <meshPhysicalMaterial
+          color="#2455F5"
+          metalness={0.85}
+          roughness={0.1}
+          iridescence={1}
+          iridescenceIOR={1.5}
+          clearcoat={1}
+        />
+      </mesh>
+
+      {/* Liquid Chrome TorusKnot */}
+      <Float speed={reducedMotion ? 0 : 1.7} rotationIntensity={0.35} floatIntensity={0.45}>
+        <mesh ref={chromeKnotRef} position={[4.9, 0.8, -2.6]} material={chromeMat}>
+          <torusKnotGeometry args={[0.7, 0.23, isMobile ? 48 : 112, isMobile ? 16 : 28]} />
         </mesh>
       </Float>
 
-      <Float speed={reducedMotion ? 0 : 1.9} floatIntensity={0.5}>
-        <mesh ref={blueSphereRef} position={[-4.9, 1.8, -3.2]} scale={isMobile ? 0.42 : 0.68}>
-          <sphereGeometry args={[0.62, segments, segments]} />
+      {/* Electric Blue Glossy Sphere */}
+      <Float speed={reducedMotion ? 0 : 1.9} floatIntensity={0.55}>
+        <mesh ref={blueSphereRef} position={[-5.1, 2.0, -3.1]} scale={isMobile ? 0.44 : 0.72}>
+          <sphereGeometry args={[0.64, segments, segments]} />
           <meshPhysicalMaterial
             color="#2455F5"
-            roughness={0.12}
-            metalness={0.15}
+            roughness={0.1}
+            metalness={0.18}
             clearcoat={1}
-            clearcoatRoughness={0.08}
+            clearcoatRoughness={0.06}
+            iridescence={0.45}
           />
         </mesh>
       </Float>
 
-      <Float speed={reducedMotion ? 0 : 1.5} floatIntensity={0.45}>
-        <mesh ref={orangeTorusRef} position={[4.9, -1.5, -3.0]} scale={isMobile ? 0.42 : 0.68}>
-          <torusGeometry args={[0.56, 0.24, isMobile ? 16 : 28, isMobile ? 32 : 56]} />
+      {/* Vibrant Orange Inflated Torus */}
+      <Float speed={reducedMotion ? 0 : 1.5} floatIntensity={0.5}>
+        <mesh ref={orangeTorusRef} position={[5.0, -1.7, -2.9]} scale={isMobile ? 0.42 : 0.7}>
+          <torusGeometry args={[0.58, 0.25, isMobile ? 16 : 30, isMobile ? 32 : 60]} />
           <meshPhysicalMaterial
             color="#FF7138"
+            roughness={0.1}
+            metalness={0.12}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+          />
+        </mesh>
+      </Float>
+
+      {/* Sunshine Yellow Rounded Cube */}
+      <Float speed={reducedMotion ? 0 : 1.8} floatIntensity={0.5}>
+        <RoundedBox
+          ref={yellowCubeRef}
+          args={[0.82, 0.82, 0.82]}
+          radius={0.18}
+          smoothness={4}
+          position={[-4.6, -2.1, -3.3]}
+          scale={isMobile ? 0.42 : 0.68}
+        >
+          <meshPhysicalMaterial
+            color="#FFD84D"
             roughness={0.12}
             metalness={0.1}
             clearcoat={1}
             clearcoatRoughness={0.08}
           />
-        </mesh>
-      </Float>
-
-      <Float speed={reducedMotion ? 0 : 1.8} floatIntensity={0.45}>
-        <RoundedBox
-          ref={yellowCubeRef}
-          args={[0.8, 0.8, 0.8]}
-          radius={0.16}
-          smoothness={4}
-          position={[-4.5, -2.0, -3.4]}
-          scale={isMobile ? 0.42 : 0.65}
-        >
-          <meshPhysicalMaterial
-            color="#FFD84D"
-            roughness={0.14}
-            metalness={0.08}
-            clearcoat={1}
-            clearcoatRoughness={0.1}
-          />
         </RoundedBox>
       </Float>
 
-      <Float speed={reducedMotion ? 0 : 2.1} floatIntensity={0.45}>
-        <mesh ref={cyanOctaRef} position={[4.5, 2.2, -3.6]} scale={isMobile ? 0.4 : 0.58}>
-          <octahedronGeometry args={[0.58, 0]} />
+      {/* Cyan Faceted Crystal */}
+      <Float speed={reducedMotion ? 0 : 2.1} floatIntensity={0.5}>
+        <mesh ref={cyanCrystalRef} position={[4.6, 2.3, -3.5]} scale={isMobile ? 0.4 : 0.62}>
+          <icosahedronGeometry args={[0.62, 0]} />
           <meshPhysicalMaterial
             color="#55DDF5"
-            roughness={0.1}
-            metalness={0.22}
+            roughness={0.08}
+            metalness={0.3}
             clearcoat={1}
-            clearcoatRoughness={0.08}
+            clearcoatRoughness={0.05}
+            iridescence={0.8}
           />
         </mesh>
       </Float>
 
+      {/* Holographic Iridescent Capsule */}
       {!isMobile && (
-        <Float speed={reducedMotion ? 0 : 1.6} floatIntensity={0.4}>
-          <mesh ref={lavenderPillRef} position={[-5.1, 0.2, -3.8]} scale={0.6}>
-            <capsuleGeometry args={[0.3, 0.7, 12, 24]} />
-            <meshPhysicalMaterial
-              color="#A78BFA"
-              roughness={0.12}
-              metalness={0.12}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-            />
+        <Float speed={reducedMotion ? 0 : 1.6} floatIntensity={0.45}>
+          <mesh ref={holoCapsuleRef} position={[-5.3, 0.3, -3.6]} scale={0.65} material={holoMat}>
+            <capsuleGeometry args={[0.32, 0.76, 16, 28]} />
           </mesh>
         </Float>
       )}
 
-      <Environment preset="studio" environmentIntensity={0.6} />
+      <Environment preset="studio" environmentIntensity={0.68} />
     </group>
   );
 };
@@ -267,11 +335,11 @@ export const ScrollStage3D: React.FC<ScrollStageProps> = (props) => {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none select-none opacity-65"
+      className="fixed inset-0 z-0 pointer-events-none select-none opacity-75"
     >
       <Canvas
         dpr={[1, props.isMobile ? 1.2 : 1.6]}
-        camera={{ position: [0, 0, 8.2], fov: 45 }}
+        camera={{ position: [0, 0, 8.4], fov: 45 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <ScrollDrivenSculptures {...props} />
