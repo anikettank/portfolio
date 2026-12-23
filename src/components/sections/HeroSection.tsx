@@ -81,6 +81,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ref={heroRef}
       className="relative z-10 min-h-screen flex flex-col justify-between pt-28 sm:pt-32 pb-8 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
+      {/* ID Studio-inspired Architectural Geometric Markers */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:grid grid-cols-6 gap-2 absolute top-28 left-10 opacity-30"
+      >
+        {Array.from({ length: 18 }).map((_, i) => (
+          <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#171923]" />
+        ))}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:flex flex-col gap-1.5 absolute top-36 right-10 opacity-25"
+      >
+        <div className="flex gap-2">
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#171923]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#2455F5]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#FF7138]" />
+        </div>
+        <div className="flex gap-2">
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#171923]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#2455F5]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#FF7138]" />
+        </div>
+      </div>
+
+      {/* Analogue / ID Studio Vertical Side Margin Coordinate */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden xl:flex absolute left-4 bottom-32 origin-bottom-left -rotate-90 items-center gap-2.5 font-mono text-[10px] font-bold tracking-[0.22em] text-[#171923]/50"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-[#2455F5]" />
+        <span>WE BUILD DIGITAL EXPERIENCES • AT STUDIO</span>
+      </div>
       <div className="mx-auto w-full max-w-7xl my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Typography & CTAs */}
@@ -93,8 +127,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <h1 className="hero-stagger font-display font-extrabold tracking-tight text-[#171923] leading-[0.94] text-5xl sm:text-7xl xl:text-[5.5rem] inflated-text">
               ANIKET
               <br />
-              <span className="text-[#2455F5]">TANK</span>
-              <span className="text-[#FF7138]">.</span>
+              <span className="inline-flex items-baseline gap-0.5">
+                <span className="inline-block text-[#2455F5] transition-transform duration-200 hover:-translate-y-1.5 hover:-rotate-3">
+                  T
+                </span>
+                <span className="inline-block text-[#FF7138] transition-transform duration-200 hover:-translate-y-1.5 hover:rotate-3">
+                  A
+                </span>
+                <span className="inline-block text-[#2455F5] transition-transform duration-200 hover:-translate-y-1.5 hover:-rotate-2">
+                  N
+                </span>
+                <span className="inline-block text-[#A78BFA] transition-transform duration-200 hover:-translate-y-1.5 hover:rotate-3">
+                  K
+                </span>
+                <span className="inline-block text-[#FFD84D] drop-shadow-[0_2px_0_#171923]">.</span>
+              </span>
             </h1>
 
             <div className="hero-stagger flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base font-bold text-[#171923]">
@@ -163,7 +210,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 />
               </Suspense>
 
-              {/* Floating Isometric Sticker 1 */}
+              {/* Taking Shape-inspired Spatial Micro-Labels */}
+              <div className="hidden sm:flex absolute -right-8 -top-4 items-center gap-1.5 rounded-full border border-[#171923]/30 bg-white/90 px-2.5 py-1 font-mono text-[9px] font-bold tracking-widest text-[#171923]/75 pointer-events-none">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#2455F5]" />
+                SPATIAL 3D
+              </div>
               <div className="hidden sm:flex absolute -left-8 top-8 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] animate-float-slow pointer-events-none">
                 <Code2 className="h-4 w-4 text-[#2455F5]" />
                 <span className="font-mono text-xs font-bold text-[#171923]">React • Three.js</span>

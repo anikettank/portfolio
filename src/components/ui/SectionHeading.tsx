@@ -30,6 +30,15 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
           aria-hidden="true"
           className="hidden sm:inline-block h-2.5 w-10 rounded-full border-2 border-[#171923] bg-[#55DDF5]"
         />
+        <span
+          aria-hidden="true"
+          className="hidden sm:inline-block h-3 w-3 rotate-45 border-2 border-[#171923] bg-[#FF7138]"
+        />
+        <div aria-hidden="true" className="hidden sm:grid grid-cols-3 gap-1 opacity-40">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span key={i} className="h-1 w-1 rounded-full bg-[#171923]" />
+          ))}
+        </div>
       </div>
 
       <h2 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight text-[#171923]">
