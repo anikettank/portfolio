@@ -7,6 +7,7 @@ import { Navbar } from './components/ui/Navbar';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { ScrollProgressRail } from './components/ui/ScrollProgressRail';
 import { SectionDivider } from './components/ui/SectionDivider';
+import { IntroCurtain } from './components/ui/IntroCurtain';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { TechStackSection } from './components/sections/TechStackSection';
@@ -106,6 +107,7 @@ export function App() {
         />
       </Suspense>
 
+      <IntroCurtain reducedMotion={reducedMotion} />
       <CustomCursor />
       <Navbar />
       <ScrollProgressRail />
