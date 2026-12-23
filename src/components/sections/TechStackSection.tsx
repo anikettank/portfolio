@@ -1,6 +1,5 @@
-import React, { Suspense, lazy, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { TECH_CATEGORIES, TechCategory } from '../../data/portfolio';
+import React, { Suspense, lazy, useState } from 'react';
+import { TECH_CATEGORIES } from '../../data/portfolio';
 import { SectionHeading } from '../ui/SectionHeading';
 
 const IsometricWorld3D = lazy(() => import('../three/IsometricWorld3D'));
@@ -8,113 +7,6 @@ const IsometricWorld3D = lazy(() => import('../three/IsometricWorld3D'));
 interface TechStackSectionProps {
   reducedMotion: boolean;
 }
-
-const InteractiveTechCard: React.FC<{
-  cat: TechCategory;
-  index: number;
-  reducedMotion: boolean;
-  onFocusCategory: (id: string) => void;
-}> = ({ cat, index, reducedMotion, onFocusCategory }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [glare, setGlare] = useState({ x: 50, y: 50 });
-  const [hovered, setHovered] = useState(false);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -ny * 7, y: nx * 7 });
-    setGlare({
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
-    });
-  };
-
-  return (
-    <motion.div
-      initial={reducedMotion ? false : { y: 20 }}
-      whileInView={{ y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.45, delay: index * 0.05 }}
-      style={{ perspective: '900px', opacity: 1 }}
-    >
-      <div
-        ref={cardRef}
-        onMouseEnter={() => {
-          setHovered(true);
-          onFocusCategory(cat.id);
-        }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => {
-          setHovered(false);
-          setTilt({ x: 0, y: 0 });
-        }}
-        className="relative h-full rounded-3xl border-[2.5px] border-[#171923] p-6 flex flex-col justify-between transition-all duration-250 ease-out overflow-hidden"
-        style={{
-          backgroundColor: cat.bgTint,
-          transform: reducedMotion
-            ? undefined
-            : `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${hovered ? -5 : 0}px)`,
-          boxShadow: hovered
-            ? `9px 9px 0px 0px #171923, 0 0 24px ${cat.accent}35`
-            : '6px 6px 0px 0px #171923',
-        }}
-      >
-        {/* Subtle glossy reflection on hover */}
-        {!reducedMotion && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-            style={{
-              opacity: hovered ? 0.55 : 0,
-              background: `radial-gradient(280px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.7), transparent 65%)`,
-            }}
-          />
-        )}
-
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-2xl font-extrabold text-[#171923]">
-              {cat.title}
-            </h3>
-            <span
-              className={`h-4 w-4 rounded-full border-2 border-[#171923] transition-transform duration-300 ${
-                hovered ? 'scale-125' : ''
-              }`}
-              style={{ backgroundColor: cat.accent }}
-            />
-          </div>
-          <p className="text-sm text-[#171923]/75 font-medium mb-5">{cat.description}</p>
-
-          <div className="flex flex-wrap gap-2">
-            {cat.items.map((item) => (
-              <div
-                key={item.name}
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#171923] bg-white px-3 py-1.5 shadow-[2px_2px_0px_0px_#171923] transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <span className="text-xs sm:text-sm font-bold text-[#171923]">
-                  {item.name}
-                </span>
-                <span
-                  className="rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase"
-                  style={{
-                    backgroundColor:
-                      item.focus === 'Core' ? '#FFD84D' : '#E2E8F0',
-                    color: '#171923',
-                  }}
-                >
-                  {item.focus}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
 
 export const TechStackSection: React.FC<TechStackSectionProps> = ({ reducedMotion }) => {
   const [activeId, setActiveId] = useState<string>('all');
@@ -135,45 +27,26 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ reducedMotio
       className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 lg:px-10"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12">
-          <div className="lg:col-span-7">
-            <SectionHeading
-              eyebrow="02 / Tech Universe"
-              title="Tools &amp; stack I"
-              highlight="build with."
-              subtitle="An interactive 3D technology world—hover any category or orbit the stacked 3D tower to explore my core languages, frameworks, and tools."
-              eyebrowColor="#55DDF5"
-            />
-          </div>
+        <SectionHeading
+          eyebrow="02 / Tech Universe"
+          title="Tools &amp; stack I"
+          highlight="build with."
+          subtitle="An interactive spatial index—hover any layer or orbit the 3D stacked tower to explore my languages, frameworks, databases, and tools."
+          eyebrowColor="#55DDF5"
+        />
 
-          <div className="lg:col-span-5">
-            <Suspense
-              fallback={
-                <div className="w-full h-[300px] sm:h-[360px] rounded-3xl border-[2.5px] border-[#171923] bg-white/80 flex items-center justify-center font-mono text-xs font-bold">
-                  Loading 3D Isometric World...
-                </div>
-              }
-            >
-              <IsometricWorld3D
-                activeColor={activeCategory.accent}
-                reducedMotion={reducedMotion}
-              />
-            </Suspense>
-          </div>
-        </div>
-
-        {/* Interactive Filter Tabs */}
-        <div className="flex flex-wrap gap-2.5 mb-8" role="tablist" aria-label="Tech stack categories">
+        {/* Filter Pills */}
+        <div className="flex flex-wrap gap-2.5 mb-12" role="tablist" aria-label="Tech stack categories">
           <button
             type="button"
             role="tab"
             aria-selected={activeId === 'all'}
             onClick={() => setActiveId('all')}
-            className={`brutal-btn rounded-xl px-4 py-2 text-xs sm:text-sm font-bold ${
+            className={`brutal-btn rounded-full px-4 py-2 text-xs sm:text-sm font-bold ${
               activeId === 'all' ? 'bg-[#171923] text-white' : 'bg-white text-[#171923]'
             }`}
           >
-            All Categories
+            All Layers
           </button>
           {TECH_CATEGORIES.map((cat) => (
             <button
@@ -182,7 +55,7 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ reducedMotio
               role="tab"
               aria-selected={activeId === cat.id}
               onClick={() => setActiveId(cat.id)}
-              className={`brutal-btn rounded-xl px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${
+              className={`brutal-btn rounded-full px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${
                 activeId === cat.id ? 'bg-[#FFD84D] text-[#171923]' : 'bg-white text-[#171923]'
               }`}
             >
@@ -195,17 +68,93 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ reducedMotio
           ))}
         </div>
 
-        {/* 3D Interactive Category Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleCategories.map((cat, idx) => (
-            <InteractiveTechCard
-              key={cat.id}
-              cat={cat}
-              index={idx}
-              reducedMotion={reducedMotion}
-              onFocusCategory={setHoveredCatId}
+        {/* Asymmetric Spatial Split: Open 3D Tower (Left) + Architectural Tech Rows (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Sticky Open 3D Tower */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col items-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -z-10 h-72 w-72 rounded-full blur-3xl opacity-35 transition-colors duration-500"
+              style={{ backgroundColor: activeCategory.accent }}
             />
-          ))}
+            <Suspense
+              fallback={
+                <div className="w-full h-[340px] sm:h-[420px] flex items-center justify-center font-mono text-xs font-bold">
+                  Loading 3D Stack...
+                </div>
+              }
+            >
+              <IsometricWorld3D
+                activeColor={activeCategory.accent}
+                reducedMotion={reducedMotion}
+              />
+            </Suspense>
+            <div className="mt-2 flex items-center gap-2 font-mono text-xs font-bold text-[#171923]/70">
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-[#171923]"
+                style={{ backgroundColor: activeCategory.accent }}
+              />
+              ACTIVE LAYER: {activeCategory.title.toUpperCase()}
+            </div>
+          </div>
+
+          {/* Architectural Spatial Rows (replaces repetitive card grid) */}
+          <div className="lg:col-span-7 border-t-[2.5px] border-[#171923]">
+            {visibleCategories.map((cat, idx) => {
+              const isFocused = hoveredCatId === cat.id;
+              return (
+                <div
+                  key={cat.id}
+                  onMouseEnter={() => setHoveredCatId(cat.id)}
+                  className="group border-b-[2.5px] border-[#171923] py-7 transition-colors duration-300"
+                  style={{
+                    backgroundColor: isFocused ? `${cat.accent}12` : 'transparent',
+                  }}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4 px-2">
+                    <div className="flex items-baseline gap-3.5">
+                      <span className="font-mono text-xs font-extrabold text-[#171923]/45">
+                        0{idx + 1}
+                      </span>
+                      <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#171923] group-hover:translate-x-1 transition-transform">
+                        {cat.title}
+                      </h3>
+                    </div>
+                    <span className="text-xs sm:text-sm font-medium text-[#171923]/70 max-w-xs">
+                      {cat.description}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5 px-2">
+                    {cat.items.map((item) => (
+                      <div
+                        key={item.name}
+                        className="inline-flex items-center gap-2 rounded-full border-2 border-[#171923] bg-white px-3.5 py-1.5 shadow-[2px_2px_0px_0px_#171923] transition-all duration-200 hover:-translate-y-1 hover:shadow-[4px_4px_0px_0px_#171923]"
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: cat.accent }}
+                        />
+                        <span className="text-xs sm:text-sm font-bold text-[#171923]">
+                          {item.name}
+                        </span>
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[9px] font-mono font-bold uppercase"
+                          style={{
+                            backgroundColor:
+                              item.focus === 'Core' ? '#FFD84D' : '#EEF3FF',
+                            color: '#171923',
+                          }}
+                        >
+                          {item.focus}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

@@ -110,15 +110,15 @@ export const IsometricWorld3D: React.FC<IsometricSceneProps> = ({ activeColor, r
   return (
     <div
       data-cursor-label="DRAG"
-      className="w-full h-[300px] sm:h-[360px] rounded-3xl border-[2.5px] border-[#171923] bg-gradient-to-br from-[#F4F5F7] via-[#EEF3FF] to-[#FFF8EC] shadow-[6px_6px_0px_0px_#171923] overflow-hidden relative cursor-grab active:cursor-grabbing"
+      className="w-full h-[340px] sm:h-[420px] relative cursor-grab active:cursor-grabbing"
     >
-      <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 border-2 border-[#171923] px-3 py-1 text-[11px] font-mono font-bold text-[#171923]">
+      <div className="pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 border-2 border-[#171923] px-3 py-1 text-[10px] font-mono font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]">
         <span className="h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: activeColor }} />
         DRAG TO ORBIT 3D STACK
       </div>
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [4.2, 3.1, 4.9], fov: 40 }}
+        camera={{ position: [4.2, 3.0, 4.9], fov: 40 }}
         gl={{ antialias: true, alpha: true }}
       >
         <IsometricCluster activeColor={activeColor} reducedMotion={reducedMotion} />

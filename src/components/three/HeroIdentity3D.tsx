@@ -278,14 +278,11 @@ export const HeroIdentity3D: React.FC<HeroIdentity3DProps> = ({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full aspect-[4/4.2] rounded-[2rem] border-[3px] border-[#171923] bg-gradient-to-br from-[#EEF3FF] via-[#FFFFFF] to-[#FFF4EE] shadow-[8px_8px_0px_0px_#171923] overflow-hidden"
+      className="relative w-full h-[380px] sm:h-[460px] lg:h-[540px] cursor-grab active:cursor-grabbing"
     >
-      {/* Subtle architectural grid inside frame */}
-      <div aria-hidden="true" className="absolute inset-0 opacity-45 iso-grid-bg pointer-events-none" />
-
       <Canvas
         dpr={[1, isMobile ? 1.25 : 1.75]}
-        camera={{ position: [0, 0, 5.4], fov: 42 }}
+        camera={{ position: [0, 0, 5.1], fov: 42 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <LightingRig />
@@ -296,17 +293,6 @@ export const HeroIdentity3D: React.FC<HeroIdentity3DProps> = ({
           isMobile={isMobile}
         />
       </Canvas>
-
-      {/* Bottom status pill */}
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-2xl border-2 border-[#171923] bg-white/95 backdrop-blur-sm px-3.5 py-2 shadow-[3px_3px_0px_0px_#171923]">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
-          <span className="font-mono text-xs font-bold text-[#171923]">
-            3D IDENTITY • INTERACTIVE
-          </span>
-        </div>
-        <span className="font-mono text-[10px] font-bold text-[#2455F5]">MOVE POINTER</span>
-      </div>
     </div>
   );
 };

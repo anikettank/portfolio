@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, Sparkles, Code2, Layers, Cpu } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
 import { IdentityAvatar } from '../ui/IdentityAvatar';
 import { Magnetic } from '../ui/Magnetic';
 
@@ -22,7 +22,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const heroRef = useRef<HTMLElement>(null);
   const titleWrapRef = useRef<HTMLDivElement>(null);
-  const portraitWrapRef = useRef<HTMLDivElement>(null);
+  const sculptureWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (reducedMotion || !heroRef.current) return;
@@ -36,10 +36,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         clearProps: 'transform',
       });
 
-      // Scroll-linked subtle parallax separating typography & 3D identity
       if (titleWrapRef.current) {
         gsap.to(titleWrapRef.current, {
-          y: -36,
+          y: -38,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
@@ -50,9 +49,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         });
       }
 
-      if (portraitWrapRef.current) {
-        gsap.to(portraitWrapRef.current, {
-          y: 28,
+      if (sculptureWrapRef.current) {
+        gsap.to(sculptureWrapRef.current, {
+          y: 32,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
@@ -81,10 +80,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ref={heroRef}
       className="relative z-10 min-h-screen flex flex-col justify-between pt-28 sm:pt-32 pb-8 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      {/* ID Studio-inspired Architectural Geometric Markers */}
+      {/* ID Studio Architectural Grid Markers */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:grid grid-cols-6 gap-2 absolute top-28 left-10 opacity-30"
+        className="pointer-events-none hidden lg:grid grid-cols-6 gap-2.5 absolute top-28 left-10 opacity-35"
       >
         {Array.from({ length: 18 }).map((_, i) => (
           <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#171923]" />
@@ -93,72 +92,74 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:flex flex-col gap-1.5 absolute top-36 right-10 opacity-25"
+        className="pointer-events-none hidden lg:flex flex-col gap-2 absolute top-32 right-12 opacity-30"
       >
-        <div className="flex gap-2">
-          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#171923]" />
-          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#2455F5]" />
-          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#FF7138]" />
+        <div className="flex gap-2.5">
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[10px] border-l-[#171923]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[10px] border-l-[#2455F5]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[10px] border-l-[#FF7138]" />
         </div>
-        <div className="flex gap-2">
-          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#171923]" />
-          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#2455F5]" />
-          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-[#FF7138]" />
+        <div className="flex gap-2.5">
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[10px] border-l-[#171923]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[10px] border-l-[#2455F5]" />
+          <span className="h-0 w-0 border-y-[5px] border-y-transparent border-l-[10px] border-l-[#FF7138]" />
         </div>
       </div>
 
-      {/* Analogue / ID Studio Vertical Side Margin Coordinate */}
+      {/* Analogue / ID Studio Vertical Side Margin */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden xl:flex absolute left-4 bottom-32 origin-bottom-left -rotate-90 items-center gap-2.5 font-mono text-[10px] font-bold tracking-[0.22em] text-[#171923]/50"
+        className="pointer-events-none hidden xl:flex absolute left-5 bottom-36 origin-bottom-left -rotate-90 items-center gap-2.5 font-mono text-[10px] font-bold tracking-[0.24em] text-[#171923]/55"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#2455F5]" />
-        <span>WE BUILD DIGITAL EXPERIENCES • AT STUDIO</span>
+        <span className="h-2 w-2 rounded-full bg-[#2455F5]" />
+        <span>CREATIVE DEVELOPER • AT STUDIO</span>
       </div>
+
       <div className="mx-auto w-full max-w-7xl my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Typography & CTAs */}
-          <div ref={titleWrapRef} className="lg:col-span-7 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">
+          {/* Left Editorial Typography & Manifesto */}
+          <div ref={titleWrapRef} className="lg:col-span-6 space-y-6 relative z-20">
             <div className="hero-stagger inline-flex items-center gap-2 rounded-full border-2 border-[#171923] bg-[#FFD84D] px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#171923] shadow-[3px_3px_0px_0px_#171923]">
               <Sparkles className="h-3.5 w-3.5 text-[#2455F5]" />
-              3D Creative Playground • Portfolio
+              00 / AT DIGITAL PLAYGROUND
             </div>
 
-            <h1 className="hero-stagger font-display font-extrabold tracking-tight text-[#171923] leading-[0.94] text-5xl sm:text-7xl xl:text-[5.5rem] inflated-text">
+            <h1 className="hero-stagger font-display font-extrabold tracking-tight text-[#171923] leading-[0.88] text-6xl sm:text-8xl xl:text-[6.2rem] inflated-text">
               ANIKET
               <br />
               <span className="inline-flex items-baseline gap-0.5">
-                <span className="inline-block text-[#2455F5] transition-transform duration-200 hover:-translate-y-1.5 hover:-rotate-3">
+                <span className="inline-block text-[#2455F5] transition-transform duration-200 hover:-translate-y-2 hover:-rotate-3">
                   T
                 </span>
-                <span className="inline-block text-[#FF7138] transition-transform duration-200 hover:-translate-y-1.5 hover:rotate-3">
+                <span className="inline-block text-[#FF7138] transition-transform duration-200 hover:-translate-y-2 hover:rotate-3">
                   A
                 </span>
-                <span className="inline-block text-[#2455F5] transition-transform duration-200 hover:-translate-y-1.5 hover:-rotate-2">
+                <span className="inline-block text-[#2455F5] transition-transform duration-200 hover:-translate-y-2 hover:-rotate-2">
                   N
                 </span>
-                <span className="inline-block text-[#A78BFA] transition-transform duration-200 hover:-translate-y-1.5 hover:rotate-3">
+                <span className="inline-block text-[#A78BFA] transition-transform duration-200 hover:-translate-y-2 hover:rotate-3">
                   K
                 </span>
-                <span className="inline-block text-[#FFD84D] drop-shadow-[0_2px_0_#171923]">.</span>
+                <span className="inline-block text-[#FFD84D] drop-shadow-[0_3px_0_#171923]">.</span>
               </span>
             </h1>
 
-            <div className="hero-stagger flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base font-bold text-[#171923]">
-              <span className="rounded-xl border-2 border-[#171923] bg-white px-3.5 py-1.5 shadow-[3px_3px_0px_0px_#171923]">
-                Creative Developer
+            {/* Analogue-style inline pill statement */}
+            <p className="hero-stagger max-w-xl text-base sm:text-xl font-semibold text-[#171923]/85 leading-[1.85]">
+              A{' '}
+              <span className="inline-block rounded-full border-2 border-[#171923] bg-white px-3 py-0.5 text-sm font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]">
+                CREATIVE DEVELOPER
               </span>
-              <span className="rounded-xl border-2 border-[#171923] bg-[#55DDF5] px-3.5 py-1.5 shadow-[3px_3px_0px_0px_#171923]">
-                Full-Stack Developer
-              </span>
-              <span className="rounded-xl border-2 border-[#171923] bg-[#A78BFA] text-white px-3.5 py-1.5 shadow-[3px_3px_0px_0px_#171923]">
-                Product Builder
-              </span>
-            </div>
-
-            <blockquote className="hero-stagger max-w-xl text-lg sm:text-2xl font-semibold text-[#171923]/85 leading-snug border-l-4 border-[#FF7138] pl-4 py-1">
-              “I turn ambitious ideas into meaningful digital experiences.”
-            </blockquote>
+              ,{' '}
+              <span className="inline-block rounded-full border-2 border-[#171923] bg-[#55DDF5] px-3 py-0.5 text-sm font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]">
+                FULL-STACK DEVELOPER
+              </span>{' '}
+              &amp;{' '}
+              <span className="inline-block rounded-full border-2 border-[#171923] bg-[#A78BFA] px-3 py-0.5 text-sm font-bold text-white shadow-[2px_2px_0px_0px_#171923]">
+                PRODUCT BUILDER
+              </span>{' '}
+              turning ambitious ideas into meaningful digital experiences.
+            </p>
 
             <div className="hero-stagger flex flex-wrap items-center gap-4 pt-2">
               <Magnetic>
@@ -166,7 +167,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   type="button"
                   data-cursor-label="EXPLORE"
                   onClick={() => scrollToSection('#projects')}
-                  className="brutal-btn inline-flex items-center gap-2 rounded-2xl bg-[#2455F5] text-white px-6 py-3.5 text-base font-bold"
+                  className="brutal-btn inline-flex items-center gap-2 rounded-full bg-[#171923] text-white px-7 py-3.5 text-base font-bold hover:bg-[#2455F5]"
                 >
                   Explore My Work
                   <ArrowUpRight className="h-5 w-5" />
@@ -178,7 +179,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   type="button"
                   data-cursor-label="CONNECT"
                   onClick={() => scrollToSection('#connect')}
-                  className="brutal-btn inline-flex items-center gap-2 rounded-2xl bg-[#FFD84D] text-[#171923] px-6 py-3.5 text-base font-bold"
+                  className="brutal-btn inline-flex items-center gap-2 rounded-full bg-[#FFD84D] text-[#171923] px-7 py-3.5 text-base font-bold"
                 >
                   Let&apos;s Connect
                 </button>
@@ -186,22 +187,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Genuine 3D AT Identity & Orbital System */}
+          {/* Right Open Spatial 3D Arena (no rectangular box!) */}
           <div
-            ref={portraitWrapRef}
-            className="lg:col-span-5 relative flex justify-center lg:justify-end"
+            ref={sculptureWrapRef}
+            className="lg:col-span-6 relative flex items-center justify-center"
           >
-            <div className="relative w-full max-w-[350px] sm:max-w-[400px]">
-              {/* Offset Neo-Brutalist Backplates */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 rounded-[2rem] border-[2.5px] border-[#171923] bg-[#FFD84D] translate-x-3 translate-y-3 rotate-2"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute -z-10 inset-0 rounded-[2rem] border-[2.5px] border-[#171923] bg-[#FF7138] -translate-x-2 -translate-y-2 -rotate-2"
-              />
+            {/* Taking Shape-inspired radial studio glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute h-[340px] w-[340px] sm:h-[440px] sm:w-[440px] rounded-full bg-gradient-to-tr from-[#2455F5]/15 via-[#55DDF5]/15 to-[#FFD84D]/25 blur-2xl"
+            />
 
+            {/* Taking Shape Spatial Micro-Labels */}
+            <div className="hidden sm:flex absolute top-6 left-4 z-10 items-center gap-2 font-mono text-[10px] font-bold tracking-widest text-[#171923]/70 pointer-events-none">
+              <span className="h-2 w-2 rounded-full bg-[#FF7138]" />
+              ORBITAL 3D
+            </div>
+            <div className="hidden sm:flex absolute bottom-12 right-4 z-10 items-center gap-2 font-mono text-[10px] font-bold tracking-widest text-[#171923]/70 pointer-events-none">
+              <span className="h-2 w-2 rounded-full bg-[#2455F5]" />
+              MOVE POINTER
+            </div>
+
+            <div className="w-full relative z-10">
               <Suspense fallback={<IdentityAvatar variant="hero" />}>
                 <HeroIdentity3D
                   reducedMotion={reducedMotion}
@@ -209,48 +216,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   scrollProgressRef={scrollProgressRef}
                 />
               </Suspense>
-
-              {/* Taking Shape-inspired Spatial Micro-Labels */}
-              <div className="hidden sm:flex absolute -right-8 -top-4 items-center gap-1.5 rounded-full border border-[#171923]/30 bg-white/90 px-2.5 py-1 font-mono text-[9px] font-bold tracking-widest text-[#171923]/75 pointer-events-none">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2455F5]" />
-                SPATIAL 3D
-              </div>
-              <div className="hidden sm:flex absolute -left-8 top-8 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] animate-float-slow pointer-events-none">
-                <Code2 className="h-4 w-4 text-[#2455F5]" />
-                <span className="font-mono text-xs font-bold text-[#171923]">React • Three.js</span>
-              </div>
-
-              {/* Floating Isometric Sticker 2 */}
-              <div className="hidden sm:flex absolute -right-5 top-1/3 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-[#FF7138] text-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] pointer-events-none">
-                <Layers className="h-4 w-4" />
-                <span className="font-mono text-xs font-bold">Full-Stack</span>
-              </div>
-
-              {/* Floating Isometric Sticker 3 */}
-              <div className="hidden sm:flex absolute -left-5 bottom-16 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-[#55DDF5] px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] pointer-events-none">
-                <Cpu className="h-4 w-4 text-[#171923]" />
-                <span className="font-mono text-xs font-bold text-[#171923]">AI &amp; Product</span>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Scroll indicator + Neo-Brutalist Marquee */}
-      <div className="mx-auto w-full max-w-7xl pt-10 space-y-5">
-        <div className="flex justify-center">
+      {/* Bottom Scroll Cue + Architectural Ticker */}
+      <div className="mx-auto w-full max-w-7xl pt-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <span className="hidden sm:inline font-mono text-[11px] font-bold uppercase tracking-widest text-[#171923]/55">
+            BCA • FULL-STACK &amp; MOBILE
+          </span>
           <button
             type="button"
             onClick={() => scrollToSection('#about')}
             aria-label="Scroll down to About section"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-[#171923] bg-white/90 px-4 py-2 text-xs font-mono font-bold text-[#171923] shadow-[3px_3px_0px_0px_#171923] hover:bg-[#FFD84D] transition-colors"
+            className="mx-auto sm:mx-0 inline-flex items-center gap-2 rounded-full border-2 border-[#171923] bg-white px-4 py-2 text-xs font-mono font-bold text-[#171923] shadow-[3px_3px_0px_0px_#171923] hover:bg-[#FFD84D] transition-colors"
           >
             <span>SCROLL TO EXPLORE</span>
             <ArrowDown className="h-4 w-4 animate-bounce text-[#2455F5]" />
           </button>
+          <span className="hidden sm:inline font-mono text-[11px] font-bold uppercase tracking-widest text-[#171923]/55">
+            5 FEATURED PROJECTS
+          </span>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#171923] bg-[#171923] text-[#F4F5F7] py-2.5 shadow-[4px_4px_0px_0px_#2455F5]">
+        <div className="overflow-hidden rounded-full border-[2.5px] border-[#171923] bg-[#171923] text-[#F4F5F7] py-2.5 shadow-[4px_4px_0px_0px_#2455F5]">
           <div className="animate-marquee flex items-center gap-8 font-mono text-xs sm:text-sm font-bold uppercase tracking-widest">
             {Array.from({ length: 2 }).map((_, idx) => (
               <div key={idx} className="flex items-center gap-8 pr-8">

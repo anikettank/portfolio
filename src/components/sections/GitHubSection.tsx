@@ -188,32 +188,32 @@ export const GitHubSection: React.FC = () => {
           </a>
         </div>
 
-        {/* Live GitHub Metrics Row (only shows verified API metrics, hides unavailable ones) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="brutal-card rounded-2xl bg-white p-5">
-            <span className="font-mono text-xs font-bold uppercase text-[#171923]/60">
+        {/* Architectural Hairline Metrics Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-2 border-[#171923] bg-white rounded-2xl overflow-hidden shadow-[6px_6px_0px_0px_#171923] mb-8">
+          <div className="p-6 border-b-2 lg:border-b-0 border-r-2 border-[#171923]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#171923]/60">
               Public Repos
             </span>
-            <div className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#2455F5]">
+            <div className="mt-2 font-display text-4xl sm:text-5xl font-extrabold text-[#2455F5]">
               {loading ? '...' : profile ? profile.public_repos : '—'}
             </div>
           </div>
 
-          <div className="brutal-card rounded-2xl bg-[#FFFBEB] p-5">
-            <span className="font-mono text-xs font-bold uppercase text-[#171923]/60">
+          <div className="p-6 border-b-2 lg:border-b-0 lg:border-r-2 border-[#171923] bg-[#FFFBEB]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#171923]/60">
               Total Stars
             </span>
-            <div className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#171923] flex items-center gap-2">
+            <div className="mt-2 font-display text-4xl sm:text-5xl font-extrabold text-[#171923] flex items-center gap-2">
               {loading ? '...' : repos.length ? totalStars : '—'}
               <Star className="h-6 w-6 text-[#FF7138] fill-[#FFD84D]" />
             </div>
           </div>
 
-          <div className="brutal-card rounded-2xl bg-[#EEF3FF] p-5">
-            <span className="font-mono text-xs font-bold uppercase text-[#171923]/60">
+          <div className="p-6 border-r-2 border-[#171923] bg-[#EEF3FF]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#171923]/60">
               Current Streak
             </span>
-            <div className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#171923] flex items-center gap-2">
+            <div className="mt-2 font-display text-4xl sm:text-5xl font-extrabold text-[#171923] flex items-center gap-2">
               {loading
                 ? '...'
                 : contributions.length
@@ -223,11 +223,11 @@ export const GitHubSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="brutal-card rounded-2xl bg-[#ECFBFE] p-5">
-            <span className="font-mono text-xs font-bold uppercase text-[#171923]/60">
+          <div className="p-6 bg-[#ECFBFE]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#171923]/60">
               Yearly Contribs
             </span>
-            <div className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#171923]">
+            <div className="mt-2 font-display text-4xl sm:text-5xl font-extrabold text-[#171923]">
               {loading ? '...' : contributions.length ? streakStats.total : '—'}
             </div>
           </div>

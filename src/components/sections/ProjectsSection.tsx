@@ -188,26 +188,34 @@ const InteractiveProjectCard: React.FC<{
           <div
             className={`lg:col-span-6 space-y-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
           >
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="inline-flex items-center rounded-xl border-2 border-[#171923] px-3 py-1 font-mono text-xs font-bold shadow-[2px_2px_0px_0px_#171923]"
-                style={{
-                  backgroundColor: project.accentColor,
-                  color: isLightAccent ? '#171923' : '#FFFFFF',
-                }}
-              >
-                {project.number} • {project.badge}
-              </span>
-              <span className="inline-flex items-center rounded-xl border-2 border-[#171923] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#171923]">
-                {project.repoVisibility}
-              </span>
-            </div>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                  <span
+                    className="inline-flex items-center rounded-full border-2 border-[#171923] px-3 py-1 font-mono text-xs font-bold shadow-[2px_2px_0px_0px_#171923]"
+                    style={{
+                      backgroundColor: project.accentColor,
+                      color: isLightAccent ? '#171923' : '#FFFFFF',
+                    }}
+                  >
+                    {project.badge}
+                  </span>
+                  <span className="inline-flex items-center rounded-full border-2 border-[#171923] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#171923]">
+                    {project.repoVisibility}
+                  </span>
+                </div>
+                <h3 className="font-display text-3xl sm:text-5xl font-extrabold text-[#171923] leading-[1.02]">
+                  {project.title}
+                </h3>
+                <p className="text-base font-bold text-[#2455F5] mt-1">{project.subtitle}</p>
+              </div>
 
-            <div>
-              <h3 className="font-display text-3xl sm:text-4xl font-extrabold text-[#171923]">
-                {project.title}
-              </h3>
-              <p className="text-base font-bold text-[#2455F5] mt-1">{project.subtitle}</p>
+              <span
+                aria-hidden="true"
+                className="hidden sm:block font-display text-6xl lg:text-7xl font-extrabold leading-none text-[#171923]/10 select-none"
+              >
+                {project.number}
+              </span>
             </div>
 
             <p className="text-base text-[#171923]/85 leading-relaxed font-medium">
