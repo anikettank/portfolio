@@ -1,0 +1,12 @@
+ANIKET TANK — GitHub profile files
+
+1. Open your special profile repository: https://github.com/anikettank/anikettank
+2. Upload README.md and the entire assets folder (keep the same folder structure).
+3. Commit the changes to the main branch.
+4. Refresh https://github.com/anikettank
+
+Important:
+- The banner is a custom 3D-inspired visual based on the first photo you shared.
+- GitHub README does not support page-level scroll-triggered JavaScript/GSAP/Three.js. The profile README uses static/animated image embeds and live stats. The full scroll-driven experience needs a separate website.
+- Replace the LinkedIn URL in README.md with your actual profile URL.
+- Third-party stats cards may occasionally be unavailable due to their service limits.
