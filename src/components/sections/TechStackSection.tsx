@@ -74,8 +74,10 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ reducedMotio
           <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col items-center">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -z-10 h-72 w-72 rounded-full blur-3xl opacity-35 transition-colors duration-500"
-              style={{ backgroundColor: activeCategory.accent }}
+              className="pointer-events-none absolute -z-10 h-72 w-72 rounded-full opacity-25 transition-colors duration-500"
+              style={{
+                background: `radial-gradient(circle, ${activeCategory.accent} 0%, transparent 70%)`,
+              }}
             />
             <Suspense
               fallback={

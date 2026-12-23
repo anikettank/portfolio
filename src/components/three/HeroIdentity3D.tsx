@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -260,7 +260,20 @@ export const HeroIdentity3D: React.FC<HeroIdentity3DProps> = ({
   isMobile,
   scrollProgressRef,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0, active: false });
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '160px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || isMobile) return;
@@ -276,14 +289,16 @@ export const HeroIdentity3D: React.FC<HeroIdentity3DProps> = ({
 
   return (
     <div
+      ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative w-full h-[380px] sm:h-[460px] lg:h-[540px] cursor-grab active:cursor-grabbing"
     >
       <Canvas
-        dpr={[1, isMobile ? 1.25 : 1.75]}
+        frameloop={inView ? 'always' : 'never'}
+        dpr={[1, isMobile ? 1.2 : 1.5]}
         camera={{ position: [0, 0, 5.1], fov: 42 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !isMobile, alpha: true, powerPreference: 'high-performance' }}
       >
         <LightingRig />
         <ATMonogram3D

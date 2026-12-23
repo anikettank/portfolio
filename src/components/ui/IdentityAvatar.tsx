@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Sparkles, Code2, Cpu, Layers } from 'lucide-react';
 
 interface IdentityAvatarProps {
@@ -25,40 +25,40 @@ export const ATMonogramMark: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'sm' }
 };
 
 /**
- * Interactive 3D-inspired AT Developer Identity sculpture card for Hero & About
+ * Interactive 3D-inspired AT Developer Identity sculpture card (zero-rerender DOM tilt)
  */
 export const IdentityAvatar: React.FC<IdentityAvatarProps> = ({
   variant = 'hero',
   className = '',
 }) => {
   const isHero = variant === 'hero';
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const innerRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    if (!innerRef.current) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -ny * 14, y: nx * 14 });
+    innerRef.current.style.transform = `rotateX(${(-ny * 12).toFixed(2)}deg) rotateY(${(nx * 12).toFixed(2)}deg)`;
   };
 
   const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
+    if (innerRef.current) {
+      innerRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    }
   };
 
   return (
     <div
-      ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={`relative select-none ${className}`}
       style={{ perspective: '950px' }}
     >
-      {/* Offset Neo-Brutalist backplates */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 rounded-[2rem] border-[2.5px] border-[#171923] transition-transform duration-300 ${
+        className={`absolute inset-0 rounded-[2rem] border-[2.5px] border-[#171923] ${
           isHero
             ? 'bg-[#FFD84D] translate-x-3 translate-y-3 rotate-2'
             : 'bg-[#55DDF5] -translate-x-3 translate-y-3 -rotate-2'
@@ -73,21 +73,16 @@ export const IdentityAvatar: React.FC<IdentityAvatarProps> = ({
         }`}
       />
 
-      {/* Main 3D-tilting Identity Canvas */}
       <div
-        className="relative overflow-hidden rounded-[2rem] border-[3px] border-[#171923] bg-gradient-to-br from-[#EEF3FF] via-[#FFFFFF] to-[#FFF4EE] shadow-[8px_8px_0px_0px_#171923] aspect-[4/4.4] flex flex-col items-center justify-center p-6 transition-transform duration-200 ease-out"
-        style={{
-          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-          transformStyle: 'preserve-3d',
-        }}
+        ref={innerRef}
+        className="relative overflow-hidden rounded-[2rem] border-[3px] border-[#171923] bg-gradient-to-br from-[#EEF3FF] via-[#FFFFFF] to-[#FFF4EE] shadow-[8px_8px_0px_0px_#171923] aspect-[4/4.4] flex flex-col items-center justify-center p-6 transition-transform duration-200 ease-out will-change-transform"
+        style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* Subtle isometric grid inside card */}
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-40 iso-grid-bg pointer-events-none"
         />
 
-        {/* Floating glossy 3D geometric accents */}
         <div
           aria-hidden="true"
           className="absolute top-6 right-7 h-10 w-10 rounded-full border-2 border-[#171923] bg-gradient-to-br from-[#55DDF5] to-[#2455F5] shadow-[3px_3px_0px_0px_#171923] animate-float-slow"
@@ -104,24 +99,20 @@ export const IdentityAvatar: React.FC<IdentityAvatarProps> = ({
           style={{ transform: 'translateZ(20px)' }}
         />
 
-        {/* Orbital Ring */}
         <div
           aria-hidden="true"
           className="absolute h-56 w-56 sm:h-64 sm:w-64 rounded-full border-[2.5px] border-dashed border-[#2455F5]/40 animate-spin-slow pointer-events-none"
         />
 
-        {/* Central 3D AT Monogram Sculpture */}
         <div
           className="relative z-10 flex flex-col items-center"
           style={{ transform: 'translateZ(36px)' }}
         >
           <div className="relative flex h-36 w-36 sm:h-40 sm:w-40 items-center justify-center rounded-[2rem] border-[3px] border-[#171923] bg-gradient-to-br from-[#2455F5] via-[#3B6BFF] to-[#1D4ED8] shadow-[8px_8px_0px_0px_#171923]">
-            {/* Glossy highlight */}
             <div
               aria-hidden="true"
-              className="absolute top-2.5 left-3 right-3 h-7 rounded-full bg-white/25 blur-[1px]"
+              className="absolute top-2.5 left-3 right-3 h-7 rounded-full bg-white/25"
             />
-            {/* Geometric corner accent */}
             <div
               aria-hidden="true"
               className="absolute -bottom-3 -right-3 h-10 w-10 rounded-xl border-2 border-[#171923] bg-[#FFD84D] shadow-[2px_2px_0px_0px_#171923] flex items-center justify-center"
@@ -146,8 +137,7 @@ export const IdentityAvatar: React.FC<IdentityAvatarProps> = ({
           </div>
         </div>
 
-        {/* Bottom status pill */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-2xl border-2 border-[#171923] bg-white/95 backdrop-blur-sm px-3.5 py-2 shadow-[3px_3px_0px_0px_#171923]">
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-2xl border-2 border-[#171923] bg-white/95 px-3.5 py-2 shadow-[3px_3px_0px_0px_#171923]">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
             <span className="font-mono text-xs font-bold text-[#171923]">

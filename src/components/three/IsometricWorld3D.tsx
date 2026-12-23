@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, RoundedBox, Float, Environment } from '@react-three/drei';
+import { OrbitControls, RoundedBox, Float } from '@react-three/drei';
 import * as THREE from 'three';
+import { LightingRig } from './LightingRig';
 
 interface IsometricSceneProps {
   activeColor: string;
@@ -101,14 +102,29 @@ const IsometricCluster: React.FC<IsometricSceneProps> = ({ activeColor, reducedM
       </group>
 
       <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
-      <Environment preset="studio" environmentIntensity={0.75} />
+      <LightingRig accentColor={activeColor} envIntensity={0.75} />
     </>
   );
 };
 
 export const IsometricWorld3D: React.FC<IsometricSceneProps> = ({ activeColor, reducedMotion }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '180px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <div
+      ref={containerRef}
       data-cursor-label="DRAG"
       className="w-full h-[340px] sm:h-[420px] relative cursor-grab active:cursor-grabbing"
     >
@@ -117,9 +133,10 @@ export const IsometricWorld3D: React.FC<IsometricSceneProps> = ({ activeColor, r
         DRAG TO ORBIT 3D STACK
       </div>
       <Canvas
-        dpr={[1, 1.5]}
+        frameloop={inView ? 'always' : 'never'}
+        dpr={[1, 1.4]}
         camera={{ position: [4.2, 3.0, 4.9], fov: 40 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <IsometricCluster activeColor={activeColor} reducedMotion={reducedMotion} />
       </Canvas>

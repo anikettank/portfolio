@@ -192,10 +192,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             ref={sculptureWrapRef}
             className="lg:col-span-6 relative flex items-center justify-center"
           >
-            {/* Taking Shape-inspired radial studio glow */}
+            {/* Taking Shape-inspired radial studio glow (fast radial gradient, zero CSS blur filter) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-[340px] w-[340px] sm:h-[440px] sm:w-[440px] rounded-full bg-gradient-to-tr from-[#2455F5]/15 via-[#55DDF5]/15 to-[#FFD84D]/25 blur-2xl"
+              className="pointer-events-none absolute h-[340px] w-[340px] sm:h-[440px] sm:w-[440px] rounded-full"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(85,221,245,0.22) 0%, rgba(255,216,77,0.18) 45%, transparent 72%)',
+              }}
             />
 
             {/* Taking Shape Spatial Micro-Labels */}

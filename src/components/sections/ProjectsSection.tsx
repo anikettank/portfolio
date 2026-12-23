@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion } from 'framer-motion';
 import {
   ExternalLink,
   Github,
@@ -27,8 +26,7 @@ const ProjectPreviewFrame: React.FC<{ project: ProjectItem }> = ({ project }) =>
   const hasScreenshot = Boolean(project.screenshotUrl) && !imgFailed;
 
   return (
-    <div className="relative w-full aspect-[16/10] rounded-2xl border-[2.5px] border-[#171923] overflow-hidden bg-white shadow-[5px_5px_0px_0px_#171923] transition-all duration-500 group-hover:shadow-[8px_8px_0px_0px_#171923]">
-      {/* Top browser bar */}
+    <div className="relative w-full aspect-[16/10] rounded-2xl border-[2.5px] border-[#171923] overflow-hidden bg-white shadow-[5px_5px_0px_0px_#171923] transition-shadow duration-300 group-hover:shadow-[8px_8px_0px_0px_#171923]">
       <div className="relative z-10 flex items-center justify-between border-b-2 border-[#171923] bg-[#F4F5F7] px-3.5 py-2">
         <div className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full border border-[#171923] bg-[#FF7138]" />
@@ -42,20 +40,19 @@ const ProjectPreviewFrame: React.FC<{ project: ProjectItem }> = ({ project }) =>
         </span>
       </div>
 
-      {/* Screenshot or Spendly Custom Artwork */}
       {hasScreenshot ? (
         <div className="relative h-[calc(100%-34px)] w-full overflow-hidden bg-white">
           <img
             src={project.screenshotUrl}
             alt={`${project.title} live website landing page screenshot`}
             loading="lazy"
+            decoding="async"
             onError={() => setImgFailed(true)}
-            className="project-parallax-img h-[112%] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            className="project-parallax-img h-[110%] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.05] will-change-transform"
           />
 
-          {/* Subtle "Preview Website" overlay on hover */}
           {project.liveUrl && (
-            <div className="pointer-events-none absolute inset-0 flex items-end justify-end p-3 bg-gradient-to-t from-[#171923]/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div className="pointer-events-none absolute inset-0 flex items-end justify-end p-3 bg-gradient-to-t from-[#171923]/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200">
               <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#171923] bg-[#FFD84D] px-3 py-1 font-mono text-[11px] font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]">
                 Preview Website
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -70,7 +67,7 @@ const ProjectPreviewFrame: React.FC<{ project: ProjectItem }> = ({ project }) =>
             background: `linear-gradient(135deg, ${project.accentColor}26 0%, #FFFFFF 55%, #FFD84D30 100%)`,
           }}
         >
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#171923] bg-[#A78BFA] text-white shadow-[4px_4px_0px_0px_#171923] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#171923] bg-[#A78BFA] text-white shadow-[4px_4px_0px_0px_#171923] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
             <Wallet className="h-7 w-7" />
           </div>
           <p className="font-display text-xl font-extrabold text-[#171923]">{project.title}</p>
@@ -87,6 +84,9 @@ const ProjectPreviewFrame: React.FC<{ project: ProjectItem }> = ({ project }) =>
   );
 };
 
+/**
+ * Zero-rerender 3D tilt + spotlight card using direct DOM refs + RAF.
+ */
 const InteractiveProjectCard: React.FC<{
   project: ProjectItem;
   index: number;
@@ -94,202 +94,192 @@ const InteractiveProjectCard: React.FC<{
 }> = ({ project, index, reducedMotion }) => {
   const isReversed = index % 2 === 1;
   const cardRef = useRef<HTMLElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [glare, setGlare] = useState({ x: 50, y: 50 });
-  const [isHovered, setIsHovered] = useState(false);
+  const glareRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (reducedMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = ((e.clientX - rect.left) / rect.width) * 100;
-    const py = ((e.clientY - rect.top) / rect.height) * 100;
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -ny * 4, y: nx * 4 });
-    setGlare({ x: px, y: py });
+    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) return;
+
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    cancelAnimationFrame(rafRef.current);
+
+    rafRef.current = requestAnimationFrame(() => {
+      const card = cardRef.current;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * 100;
+      const py = ((clientY - rect.top) / rect.height) * 100;
+      const nx = (clientX - rect.left) / rect.width - 0.5;
+      const ny = (clientY - rect.top) / rect.height - 0.5;
+
+      card.style.transform = `perspective(1200px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 3.5).toFixed(2)}deg) translate3d(0, -5px, 0)`;
+      if (glareRef.current) {
+        glareRef.current.style.opacity = '0.45';
+        glareRef.current.style.background = `radial-gradient(420px circle at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgba(255,255,255,0.6), transparent 60%)`;
+      }
+    });
   };
 
   const handleMouseLeave = () => {
-    setIsHovered(false);
-    setTilt({ x: 0, y: 0 });
+    cancelAnimationFrame(rafRef.current);
+    if (cardRef.current) {
+      cardRef.current.style.transform =
+        'perspective(1200px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '0';
+    }
   };
+
+  useEffect(() => {
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
 
   const isLightAccent =
     project.accentColor === '#FFD84D' || project.accentColor === '#55DDF5';
 
-  const shadowX = isHovered ? Math.round(-tilt.y * 1.5) + 10 : 6;
-  const shadowY = isHovered ? Math.round(tilt.x * 1.5) + 10 : 6;
-
   return (
-    <motion.div
-      initial={reducedMotion ? false : { y: 24 }}
-      whileInView={{ y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-      style={{ perspective: '1200px', opacity: 1 }}
+    <article
+      ref={cardRef}
+      data-cursor="project"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="group relative rounded-[2rem] border-[2.5px] border-[#171923] hover:border-[#2455F5] p-6 sm:p-8 lg:p-10 shadow-[6px_6px_0px_0px_#171923] hover:shadow-[10px_10px_0px_0px_#171923] transition-[transform,border-color,box-shadow] duration-200 ease-out overflow-hidden will-change-transform"
+      style={{ backgroundColor: project.cardBg, opacity: 1 }}
     >
-      <article
-        ref={cardRef}
-        data-cursor="project"
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        className="group relative rounded-[2rem] border-[2.5px] p-6 sm:p-8 lg:p-10 transition-all duration-300 ease-out overflow-hidden"
-        style={{
-          backgroundColor: project.cardBg,
-          borderColor: isHovered ? '#2455F5' : '#171923',
-          transform: reducedMotion
-            ? undefined
-            : `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${isHovered ? -6 : 0}px)`,
-          boxShadow: isHovered
-            ? `${shadowX}px ${shadowY}px 0px 0px #171923, 0 0 32px ${project.accentColor}40`
-            : '6px 6px 0px 0px #171923',
-          opacity: 1,
-        }}
-      >
-        {/* Cursor-following glossy light reflection */}
-        {!reducedMotion && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-            style={{
-              opacity: isHovered ? 0.55 : 0,
-              background: `radial-gradient(460px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.65), transparent 60%)`,
-            }}
-          />
-        )}
-
-        {/* Floating decorative badge */}
-        <span
+      {!reducedMotion && (
+        <div
+          ref={glareRef}
           aria-hidden="true"
-          className="hidden sm:block absolute top-4 right-5 h-5 w-5 rounded-full border-2 border-[#171923] shadow-[2px_2px_0px_0px_#171923] transition-transform duration-500 group-hover:scale-125 group-hover:-translate-y-0.5"
-          style={{ backgroundColor: project.accentColor }}
+          className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+          style={{ opacity: 0 }}
         />
+      )}
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Screenshot / Visual Preview */}
-          <div className={`lg:col-span-6 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
-            {project.liveUrl ? (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${project.title} live website`}
-                className="block"
-              >
-                <ProjectPreviewFrame project={project} />
-              </a>
-            ) : (
+      <span
+        aria-hidden="true"
+        className="hidden sm:block absolute top-4 right-5 h-5 w-5 rounded-full border-2 border-[#171923] shadow-[2px_2px_0px_0px_#171923] transition-transform duration-300 group-hover:scale-125 group-hover:-translate-y-0.5"
+        style={{ backgroundColor: project.accentColor }}
+      />
+
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className={`lg:col-span-6 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${project.title} live website`}
+              className="block"
+            >
               <ProjectPreviewFrame project={project} />
+            </a>
+          ) : (
+            <ProjectPreviewFrame project={project} />
+          )}
+        </div>
+
+        <div className={`lg:col-span-6 space-y-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                <span
+                  className="inline-flex items-center rounded-full border-2 border-[#171923] px-3 py-1 font-mono text-xs font-bold shadow-[2px_2px_0px_0px_#171923]"
+                  style={{
+                    backgroundColor: project.accentColor,
+                    color: isLightAccent ? '#171923' : '#FFFFFF',
+                  }}
+                >
+                  {project.badge}
+                </span>
+                <span className="inline-flex items-center rounded-full border-2 border-[#171923] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#171923]">
+                  {project.repoVisibility}
+                </span>
+              </div>
+              <h3 className="font-display text-3xl sm:text-5xl font-extrabold text-[#171923] leading-[1.02]">
+                {project.title}
+              </h3>
+              <p className="text-base font-bold text-[#2455F5] mt-1">{project.subtitle}</p>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="hidden sm:block font-display text-6xl lg:text-7xl font-extrabold leading-none text-[#171923]/10 select-none"
+            >
+              {project.number}
+            </span>
+          </div>
+
+          <p className="text-base text-[#171923]/85 leading-relaxed font-medium">
+            {project.description}
+          </p>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {project.features.map((feat) => (
+              <li
+                key={feat}
+                className="flex items-start gap-2 text-sm font-medium text-[#171923]/85"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#2455F5] shrink-0 mt-0.5" />
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            {project.stack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-xl border-2 border-[#171923] bg-white px-3 py-1 font-mono text-xs font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            {project.repoUrl ? (
+              <Magnetic strength={0.18}>
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="OPEN REPO"
+                  className="brutal-btn group/repo inline-flex items-center gap-2 rounded-xl bg-[#171923] text-white px-5 py-2.5 text-sm font-bold hover:bg-[#2455F5] transition-colors"
+                >
+                  <Github className="h-4 w-4 transition-transform duration-300 group-hover/repo:-rotate-12 group-hover/repo:scale-110" />
+                  View Repository
+                  <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 group-hover/repo:translate-x-0.5 group-hover/repo:-translate-y-0.5" />
+                </a>
+              </Magnetic>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-xl border-2 border-[#171923] bg-white px-4 py-2.5 text-xs sm:text-sm font-mono font-bold text-[#171923]/80">
+                <Lock className="h-4 w-4 text-[#FF7138]" />
+                {project.repoNote || 'Private Repository'}
+              </span>
+            )}
+
+            {project.liveUrl && (
+              <Magnetic strength={0.18}>
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="VISIT SITE"
+                  className="brutal-btn group/live inline-flex items-center gap-2 rounded-xl bg-[#FFD84D] text-[#171923] px-5 py-2.5 text-sm font-bold hover:bg-[#FFE47A] transition-colors"
+                >
+                  <Globe className="h-4 w-4 text-[#2455F5]" />
+                  Visit Website
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
+                </a>
+              </Magnetic>
             )}
           </div>
-
-          {/* Project Details */}
-          <div
-            className={`lg:col-span-6 space-y-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                  <span
-                    className="inline-flex items-center rounded-full border-2 border-[#171923] px-3 py-1 font-mono text-xs font-bold shadow-[2px_2px_0px_0px_#171923]"
-                    style={{
-                      backgroundColor: project.accentColor,
-                      color: isLightAccent ? '#171923' : '#FFFFFF',
-                    }}
-                  >
-                    {project.badge}
-                  </span>
-                  <span className="inline-flex items-center rounded-full border-2 border-[#171923] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#171923]">
-                    {project.repoVisibility}
-                  </span>
-                </div>
-                <h3 className="font-display text-3xl sm:text-5xl font-extrabold text-[#171923] leading-[1.02]">
-                  {project.title}
-                </h3>
-                <p className="text-base font-bold text-[#2455F5] mt-1">{project.subtitle}</p>
-              </div>
-
-              <span
-                aria-hidden="true"
-                className="hidden sm:block font-display text-6xl lg:text-7xl font-extrabold leading-none text-[#171923]/10 select-none"
-              >
-                {project.number}
-              </span>
-            </div>
-
-            <p className="text-base text-[#171923]/85 leading-relaxed font-medium">
-              {project.description}
-            </p>
-
-            {/* Key features */}
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {project.features.map((feat) => (
-                <li
-                  key={feat}
-                  className="flex items-start gap-2 text-sm font-medium text-[#171923]/85"
-                >
-                  <CheckCircle2 className="h-4 w-4 text-[#2455F5] shrink-0 mt-0.5" />
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Tech stack */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-xl border-2 border-[#171923] bg-white px-3 py-1 font-mono text-xs font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            {/* Action Buttons: View Repository & Visit Website */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              {project.repoUrl ? (
-                <Magnetic strength={0.18}>
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor-label="OPEN REPO"
-                    className="brutal-btn group/repo inline-flex items-center gap-2 rounded-xl bg-[#171923] text-white px-5 py-2.5 text-sm font-bold hover:bg-[#2455F5] hover:shadow-[6px_6px_0px_0px_#171923,0_0_18px_rgba(23,25,35,0.3)] transition-all"
-                  >
-                    <Github className="h-4 w-4 transition-transform duration-300 group-hover/repo:-rotate-12 group-hover/repo:scale-110" />
-                    View Repository
-                    <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 group-hover/repo:translate-x-0.5 group-hover/repo:-translate-y-0.5" />
-                  </a>
-                </Magnetic>
-              ) : (
-                <span className="inline-flex items-center gap-2 rounded-xl border-2 border-[#171923] bg-white px-4 py-2.5 text-xs sm:text-sm font-mono font-bold text-[#171923]/80">
-                  <Lock className="h-4 w-4 text-[#FF7138]" />
-                  {project.repoNote || 'Private Repository'}
-                </span>
-              )}
-
-              {project.liveUrl && (
-                <Magnetic strength={0.18}>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor-label="VISIT SITE"
-                    className="brutal-btn group/live inline-flex items-center gap-2 rounded-xl bg-[#FFD84D] text-[#171923] px-5 py-2.5 text-sm font-bold hover:bg-[#FFE47A] hover:shadow-[6px_6px_0px_0px_#171923,0_0_20px_rgba(255,216,77,0.65)] transition-all"
-                  >
-                    <Globe className="h-4 w-4 text-[#2455F5]" />
-                    Visit Website
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
-                  </a>
-                </Magnetic>
-              )}
-            </div>
-          </div>
         </div>
-      </article>
-    </motion.div>
+      </div>
+    </article>
   );
 };
 
@@ -300,13 +290,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ reducedMotion 
     if (reducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Scroll-scrubbed subtle image parallax inside each screenshot frame (opacity always 1)
       gsap.utils.toArray<HTMLElement>('.project-parallax-img').forEach((img) => {
         gsap.fromTo(
           img,
           { yPercent: 0 },
           {
-            yPercent: -8,
+            yPercent: -6,
             ease: 'none',
             scrollTrigger: {
               trigger: img.closest('article'),

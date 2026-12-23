@@ -57,7 +57,7 @@ export const Navbar: React.FC = () => {
     <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 lg:px-10 pt-4 pointer-events-none">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto max-w-7xl flex items-center justify-between bg-[#F4F5F7]/95 backdrop-blur-md border-[2.5px] border-[#171923] shadow-[4px_4px_0px_0px_#171923] rounded-2xl px-4 sm:px-6 py-3 pointer-events-auto"
+        className="mx-auto max-w-7xl flex items-center justify-between bg-[#F4F5F7]/96 border-[2.5px] border-[#171923] shadow-[4px_4px_0px_0px_#171923] rounded-2xl px-4 sm:px-6 py-3 pointer-events-auto"
       >
         <a
           href="#hero"
