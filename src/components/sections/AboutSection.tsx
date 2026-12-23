@@ -20,7 +20,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
 
     const ctx = gsap.context(() => {
       gsap.from('.about-reveal', {
-        y: 28,
+        y: 26,
         duration: 0.7,
         stagger: 0.08,
         ease: 'power3.out',
@@ -31,6 +31,23 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
           once: true,
         },
       });
+
+      // Analogue-inspired keyword pill highlight animation on scroll
+      gsap.fromTo(
+        '.about-pill-keyword',
+        { scale: 0.96 },
+        {
+          scale: 1,
+          duration: 0.5,
+          stagger: 0.07,
+          ease: 'back.out(1.6)',
+          scrollTrigger: {
+            trigger: '.about-manifesto-card',
+            start: 'top 78%',
+            once: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
@@ -42,7 +59,16 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
       ref={sectionRef}
       className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 lg:px-10"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-7xl relative">
+        {/* Analogue-inspired vertical margin annotation */}
+        <div
+          aria-hidden="true"
+          className="hidden xl:flex absolute -left-8 top-44 origin-top-left -rotate-90 items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#171923]/45 select-none"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#FF7138]" />
+          <span>01 // STORY • ANIKET TANK</span>
+        </div>
+
         <SectionHeading
           eyebrow="01 / About Me"
           title="Curious mind,"
@@ -52,35 +78,70 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Developer Identity */}
-          <div className="about-reveal lg:col-span-5 flex justify-center lg:justify-start">
+          {/* Sticky Developer Identity on desktop */}
+          <div className="about-reveal lg:col-span-5 lg:sticky lg:top-28 flex justify-center lg:justify-start">
             <div className="w-full max-w-[350px]">
               <IdentityAvatar variant="about" />
             </div>
           </div>
 
-          {/* Bio, Education & Interests */}
+          {/* Editorial Bio, Education & Interests */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="about-reveal brutal-card rounded-3xl bg-white p-6 sm:p-8">
-              <div className="flex items-center gap-2.5 text-sm font-mono font-bold uppercase tracking-wider text-[#2455F5] mb-3">
-                <GraduationCap className="h-5 w-5" />
-                <span>Education &amp; Focus</span>
+            <div className="about-reveal about-manifesto-card brutal-card rounded-3xl bg-white p-6 sm:p-9">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2.5 text-sm font-mono font-bold uppercase tracking-wider text-[#2455F5]">
+                  <GraduationCap className="h-5 w-5" />
+                  <span>Education &amp; Focus</span>
+                </div>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#171923]/50">
+                  MANIFESTO
+                </span>
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#171923]">
+
+              <h3 className="font-display text-3xl sm:text-4xl font-extrabold text-[#171923] leading-tight">
                 Hi, I&apos;m Aniket Tank.
               </h3>
-              <p className="mt-3 text-base sm:text-lg text-[#171923]/80 leading-relaxed font-medium">
+
+              <p className="mt-4 text-base sm:text-[1.12rem] text-[#171923]/85 leading-[1.8] font-medium">
                 I&apos;m pursuing a{' '}
-                <span className="font-bold text-[#171923] underline decoration-[#FFD84D] decoration-4 underline-offset-4">
-                  BCA with a specialization in Full Stack Web Development and Mobile Applications
+                <span className="about-pill-keyword inline-block rounded-full border-2 border-[#171923] bg-[#FFD84D] px-3 py-0.5 text-sm font-bold text-[#171923] shadow-[2px_2px_0px_0px_#171923]">
+                  BCA
+                </span>{' '}
+                with a specialization in{' '}
+                <span className="about-pill-keyword inline-block rounded-full border-2 border-[#171923] bg-[#EEF3FF] px-3 py-0.5 text-sm font-bold text-[#2455F5]">
+                  Full Stack Web Development
+                </span>{' '}
+                and{' '}
+                <span className="about-pill-keyword inline-block rounded-full border-2 border-[#171923] bg-[#ECFBFE] px-3 py-0.5 text-sm font-bold text-[#171923]">
+                  Mobile Applications
                 </span>
-                . I love building software that feels alive — combining clean architecture,
-                interactive 3D web graphics, and practical AI integrations.
+                .
               </p>
-              <p className="mt-3 text-base text-[#171923]/75 leading-relaxed">
+
+              <p className="mt-4 text-base sm:text-[1.06rem] text-[#171923]/80 leading-[1.8] font-medium">
+                I love building software that feels alive — combining{' '}
+                <span className="about-pill-keyword inline-block rounded-full border-2 border-[#171923] bg-white px-3 py-0.5 text-sm font-bold text-[#171923]">
+                  clean architecture
+                </span>
+                ,{' '}
+                <span className="about-pill-keyword inline-block rounded-full border-2 border-[#171923] bg-[#55DDF5] px-3 py-0.5 text-sm font-bold text-[#171923]">
+                  interactive 3D web graphics
+                </span>
+                , and{' '}
+                <span className="about-pill-keyword inline-block rounded-full border-2 border-[#171923] bg-[#A78BFA] px-3 py-0.5 text-sm font-bold text-white">
+                  practical AI integrations
+                </span>
+                .
+              </p>
+
+              <p className="mt-4 text-base text-[#171923]/75 leading-relaxed">
                 Whether it&apos;s developing a food-waste management platform during a hackathon,
                 designing an anomaly detection dashboard, or building a personal finance tracker, I
-                enjoy taking ideas from a blank canvas to a deployed product.
+                enjoy taking ideas from a blank canvas to a{' '}
+                <span className="font-bold text-[#171923] underline decoration-[#FF7138] decoration-[3px] underline-offset-4">
+                  deployed product
+                </span>
+                .
               </p>
             </div>
 
@@ -98,7 +159,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
                   return (
                     <span
                       key={interest}
-                      className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#171923] px-3.5 py-2 text-xs sm:text-sm font-bold shadow-[3px_3px_0px_0px_#171923]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#171923] px-3.5 py-2 text-xs sm:text-sm font-bold shadow-[3px_3px_0px_0px_#171923] transition-transform duration-200 hover:-translate-y-0.5"
                       style={{
                         backgroundColor: bg,
                         color: isDarkBg ? '#FFFFFF' : '#171923',

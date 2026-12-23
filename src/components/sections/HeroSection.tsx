@@ -1,14 +1,27 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Sparkles, Code2, Layers, Cpu } from 'lucide-react';
 import { IdentityAvatar } from '../ui/IdentityAvatar';
+import { Magnetic } from '../ui/Magnetic';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const HeroIdentity3D = lazy(() => import('../three/HeroIdentity3D'));
 
 interface HeroSectionProps {
   reducedMotion: boolean;
+  isMobile: boolean;
+  scrollProgressRef: React.MutableRefObject<number>;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  reducedMotion,
+  isMobile,
+  scrollProgressRef,
+}) => {
   const heroRef = useRef<HTMLElement>(null);
+  const titleWrapRef = useRef<HTMLDivElement>(null);
   const portraitWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,22 +29,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
 
     const ctx = gsap.context(() => {
       gsap.from('.hero-stagger', {
-        y: 36,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.1,
+        y: 30,
+        duration: 0.8,
+        stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform',
       });
 
-      gsap.from(portraitWrapRef.current, {
-        scale: 0.9,
-        opacity: 0,
-        duration: 0.95,
-        delay: 0.2,
-        ease: 'back.out(1.4)',
-        clearProps: 'transform',
-      });
+      // Scroll-linked subtle parallax separating typography & 3D identity
+      if (titleWrapRef.current) {
+        gsap.to(titleWrapRef.current, {
+          y: -36,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      if (portraitWrapRef.current) {
+        gsap.to(portraitWrapRef.current, {
+          y: 28,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
     }, heroRef);
 
     return () => ctx.revert();
@@ -39,7 +69,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
 
   const scrollToSection = (id: string) => {
     const el = document.querySelector(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
   };
 
   return (
@@ -51,7 +84,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
       <div className="mx-auto w-full max-w-7xl my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Typography & CTAs */}
-          <div className="lg:col-span-7 space-y-6">
+          <div ref={titleWrapRef} className="lg:col-span-7 space-y-6">
             <div className="hero-stagger inline-flex items-center gap-2 rounded-full border-2 border-[#171923] bg-[#FFD84D] px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#171923] shadow-[3px_3px_0px_0px_#171923]">
               <Sparkles className="h-3.5 w-3.5 text-[#2455F5]" />
               3D Creative Playground • Portfolio
@@ -81,44 +114,69 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
             </blockquote>
 
             <div className="hero-stagger flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => scrollToSection('#projects')}
-                className="brutal-btn inline-flex items-center gap-2 rounded-2xl bg-[#2455F5] text-white px-6 py-3.5 text-base font-bold"
-              >
-                Explore My Work
-                <ArrowUpRight className="h-5 w-5" />
-              </button>
+              <Magnetic>
+                <button
+                  type="button"
+                  data-cursor-label="EXPLORE"
+                  onClick={() => scrollToSection('#projects')}
+                  className="brutal-btn inline-flex items-center gap-2 rounded-2xl bg-[#2455F5] text-white px-6 py-3.5 text-base font-bold"
+                >
+                  Explore My Work
+                  <ArrowUpRight className="h-5 w-5" />
+                </button>
+              </Magnetic>
 
-              <button
-                type="button"
-                onClick={() => scrollToSection('#connect')}
-                className="brutal-btn inline-flex items-center gap-2 rounded-2xl bg-[#FFD84D] text-[#171923] px-6 py-3.5 text-base font-bold"
-              >
-                Let&apos;s Connect
-              </button>
+              <Magnetic>
+                <button
+                  type="button"
+                  data-cursor-label="CONNECT"
+                  onClick={() => scrollToSection('#connect')}
+                  className="brutal-btn inline-flex items-center gap-2 rounded-2xl bg-[#FFD84D] text-[#171923] px-6 py-3.5 text-base font-bold"
+                >
+                  Let&apos;s Connect
+                </button>
+              </Magnetic>
             </div>
           </div>
 
-          {/* Right 3D AT Identity & Floating 3D-inspired badges */}
-          <div ref={portraitWrapRef} className="lg:col-span-5 relative flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[340px] sm:max-w-[390px]">
-              <IdentityAvatar variant="hero" />
+          {/* Right Genuine 3D AT Identity & Orbital System */}
+          <div
+            ref={portraitWrapRef}
+            className="lg:col-span-5 relative flex justify-center lg:justify-end"
+          >
+            <div className="relative w-full max-w-[350px] sm:max-w-[400px]">
+              {/* Offset Neo-Brutalist Backplates */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-[2rem] border-[2.5px] border-[#171923] bg-[#FFD84D] translate-x-3 translate-y-3 rotate-2"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -z-10 inset-0 rounded-[2rem] border-[2.5px] border-[#171923] bg-[#FF7138] -translate-x-2 -translate-y-2 -rotate-2"
+              />
+
+              <Suspense fallback={<IdentityAvatar variant="hero" />}>
+                <HeroIdentity3D
+                  reducedMotion={reducedMotion}
+                  isMobile={isMobile}
+                  scrollProgressRef={scrollProgressRef}
+                />
+              </Suspense>
 
               {/* Floating Isometric Sticker 1 */}
-              <div className="hidden sm:flex absolute -left-10 top-10 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] animate-float-slow">
+              <div className="hidden sm:flex absolute -left-8 top-8 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] animate-float-slow pointer-events-none">
                 <Code2 className="h-4 w-4 text-[#2455F5]" />
                 <span className="font-mono text-xs font-bold text-[#171923]">React • Three.js</span>
               </div>
 
               {/* Floating Isometric Sticker 2 */}
-              <div className="hidden sm:flex absolute -right-6 top-1/3 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-[#FF7138] text-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923]">
+              <div className="hidden sm:flex absolute -right-5 top-1/3 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-[#FF7138] text-white px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] pointer-events-none">
                 <Layers className="h-4 w-4" />
                 <span className="font-mono text-xs font-bold">Full-Stack</span>
               </div>
 
               {/* Floating Isometric Sticker 3 */}
-              <div className="hidden sm:flex absolute -left-6 bottom-16 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-[#55DDF5] px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923]">
+              <div className="hidden sm:flex absolute -left-5 bottom-16 items-center gap-2 rounded-2xl border-2 border-[#171923] bg-[#55DDF5] px-3.5 py-2 shadow-[4px_4px_0px_0px_#171923] pointer-events-none">
                 <Cpu className="h-4 w-4 text-[#171923]" />
                 <span className="font-mono text-xs font-bold text-[#171923]">AI &amp; Product</span>
               </div>

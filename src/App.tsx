@@ -103,7 +103,11 @@ export function App() {
       <ScrollProgressRail />
 
       <main className="relative z-20">
-        <HeroSection reducedMotion={reducedMotion} />
+        <HeroSection
+          reducedMotion={reducedMotion}
+          isMobile={isMobile}
+          scrollProgressRef={scrollProgressRef}
+        />
         <SectionDivider chapter="01" label="ABOUT" accent="#FF7138" />
         <AboutSection reducedMotion={reducedMotion} />
         <SectionDivider chapter="02" label="TECH UNIVERSE" accent="#55DDF5" />
