@@ -5,6 +5,7 @@ import { useReducedMotion, useIsMobile } from './hooks/useReducedMotion';
 import { useLenisGsap } from './hooks/useLenisGsap';
 import { Navbar } from './components/ui/Navbar';
 import { CustomCursor } from './components/ui/CustomCursor';
+import { ScrollProgressRail } from './components/ui/ScrollProgressRail';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { TechStackSection } from './components/sections/TechStackSection';
@@ -98,6 +99,7 @@ export function App() {
 
       <CustomCursor />
       <Navbar />
+      <ScrollProgressRail />
 
       <main className="relative z-20">
         <HeroSection reducedMotion={reducedMotion} />

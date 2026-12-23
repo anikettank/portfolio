@@ -12,7 +12,7 @@ export const CustomCursor: React.FC = () => {
 
     const isTouchDevice =
       window.matchMedia('(pointer: coarse)').matches ||
-      'ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1024;
+      ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
 
     if (isTouchDevice) return;
 
@@ -28,29 +28,35 @@ export const CustomCursor: React.FC = () => {
     let visible = false;
     let rafId = 0;
 
-    type CursorMode = 'default' | 'interactive' | 'project';
+    type CursorMode = 'default' | 'interactive' | 'project' | 'labeled';
     let currentMode: CursorMode = 'default';
+    let currentLabel = '';
 
-    const applyMode = (mode: CursorMode) => {
-      if (mode === currentMode) return;
+    const applyMode = (mode: CursorMode, nextLabel = '') => {
+      if (mode === currentMode && nextLabel === currentLabel) return;
       currentMode = mode;
+      currentLabel = nextLabel;
 
-      if (mode === 'project') {
-        ring.style.width = '56px';
-        ring.style.height = '56px';
-        ring.style.borderColor = '#2455F5';
-        ring.style.backgroundColor = 'rgba(255, 216, 77, 0.22)';
-        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(0.75)`;
+      if (mode === 'project' || (mode === 'labeled' && nextLabel)) {
+        const text = nextLabel || 'VIEW PROJECT';
+        label.textContent = text;
+        ring.style.width = text.length > 6 ? '82px' : '58px';
+        ring.style.height = text.length > 6 ? '34px' : '58px';
+        ring.style.borderRadius = text.length > 6 ? '9999px' : '9999px';
+        ring.style.borderColor = '#171923';
+        ring.style.backgroundColor = '#FFD84D';
         label.style.opacity = '1';
       } else if (mode === 'interactive') {
         ring.style.width = '42px';
         ring.style.height = '42px';
+        ring.style.borderRadius = '9999px';
         ring.style.borderColor = '#FFD84D';
-        ring.style.backgroundColor = 'rgba(36, 85, 245, 0.14)';
+        ring.style.backgroundColor = 'rgba(36, 85, 245, 0.16)';
         label.style.opacity = '0';
       } else {
         ring.style.width = '30px';
         ring.style.height = '30px';
+        ring.style.borderRadius = '9999px';
         ring.style.borderColor = '#2455F5';
         ring.style.backgroundColor = 'rgba(255, 216, 77, 0.08)';
         label.style.opacity = '0';
@@ -69,12 +75,16 @@ export const CustomCursor: React.FC = () => {
 
       const target = e.target as HTMLElement | null;
       if (target) {
+        const labeledEl = target.closest('[data-cursor-label]') as HTMLElement | null;
         const interactiveEl = target.closest('a, button, [role="tab"], [data-cursor="button"]');
         const projectEl = target.closest('[data-cursor="project"]');
-        if (interactiveEl) {
+
+        if (labeledEl?.dataset.cursorLabel) {
+          applyMode('labeled', labeledEl.dataset.cursorLabel);
+        } else if (interactiveEl) {
           applyMode('interactive');
         } else if (projectEl) {
-          applyMode('project');
+          applyMode('project', 'VIEW');
         } else {
           applyMode('default');
         }
@@ -111,7 +121,7 @@ export const CustomCursor: React.FC = () => {
 
   return (
     <div aria-hidden="true" className="hidden lg:block pointer-events-none fixed inset-0 z-[9999]">
-      {/* Trailing Electric Blue + Sunshine Yellow ring */}
+      {/* Trailing Electric Blue + Sunshine Yellow ring / contextual pill */}
       <div
         ref={ringRef}
         className="fixed top-0 left-0 flex items-center justify-center rounded-full border-2 border-[#2455F5] shadow-[0_0_16px_rgba(36,85,245,0.28)] transition-[width,height,border-color,background-color,opacity] duration-200 ease-out"
@@ -124,7 +134,7 @@ export const CustomCursor: React.FC = () => {
       >
         <span
           ref={labelRef}
-          className="font-mono text-[9px] font-extrabold uppercase tracking-wider text-[#171923] transition-opacity duration-150"
+          className="font-mono text-[9px] font-extrabold uppercase tracking-wider text-[#171923] whitespace-nowrap px-1 transition-opacity duration-150"
           style={{ opacity: 0 }}
         >
           VIEW
